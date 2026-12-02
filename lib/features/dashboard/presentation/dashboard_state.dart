@@ -21,7 +21,10 @@ final class DashboardFailure extends DashboardState {
 }
 
 final class DashboardSuccess extends DashboardState {
-  const DashboardSuccess(this.summary);
+  const DashboardSuccess(this.summary, {this.isUpdating = false});
 
   final AccountSummary summary;
+
+  /// True while a balance change is in flight; the current summary stays visible.
+  final bool isUpdating;
 }

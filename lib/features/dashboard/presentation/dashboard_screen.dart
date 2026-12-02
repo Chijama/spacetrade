@@ -30,7 +30,7 @@ class DashboardScreen extends ConsumerWidget {
                     ),
                   ),
                 DashboardFailure(:final message) => _FailureView(message),
-                DashboardSuccess(:final summary) => Padding(
+                DashboardSuccess(:final summary, :final isUpdating) => Padding(
                     padding: const EdgeInsets.all(24),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -44,6 +44,23 @@ class DashboardScreen extends ConsumerWidget {
                         const SizedBox(height: 24),
                         if (summary.lastTransaction case final transaction?)
                           _TransactionTile(transaction: transaction),
+                        const Spacer(),
+                        // TEMP: demo only, until the transfer feature exists.
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton(
+                            onPressed: isUpdating
+                                ? null
+                                : () => ref
+                                    .read(dashboardProvider.notifier)
+                                    .simulateBalanceChange(),
+                            child: Text(
+                              isUpdating
+                                  ? 'Updating...'
+                                  : 'Simulate balance change (demo)',
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
