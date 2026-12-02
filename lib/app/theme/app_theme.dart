@@ -18,6 +18,12 @@ class AppTheme {
     textStyles: AppTextStyles.dark,
   );
 
+  static OutlineInputBorder _outline(Color color, {double width = 1}) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: BorderSide(color: color, width: width),
+      );
+
   static ThemeData _build({
     required Brightness brightness,
     required AppColors colors,
@@ -40,6 +46,23 @@ class AppTheme {
         onSurface: colors.textPrimary,
       ),
       dividerTheme: DividerThemeData(color: colors.borderDefault),
+      inputDecorationTheme: InputDecorationTheme(
+        isDense: true,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        hintStyle: textStyles.captionRegular.copyWith(
+          color: colors.textDisabled,
+        ),
+        errorStyle: textStyles.captionRegular.copyWith(
+          color: colors.textError,
+        ),
+        border: _outline(colors.borderDefault),
+        enabledBorder: _outline(colors.borderDefault),
+        disabledBorder: _outline(colors.bgDisabled),
+        focusedBorder: _outline(colors.borderFocus, width: 1.5),
+        errorBorder: _outline(colors.borderError),
+        focusedErrorBorder: _outline(colors.borderError, width: 1.5),
+      ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colors.bgCard,
         dragHandleColor: colors.borderDefault,
