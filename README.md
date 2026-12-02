@@ -28,6 +28,19 @@ can be checked across screen sizes. Release builds don't include it.
 | Unknown recipient | any other tag, e.g. `nobody` |
 | Fee | 1% of the amount, capped at 10.00 |
 | Starting balances | NGN 6,000,000.00, USD 12,500.00 (one "Salary" transaction), GBP, EUR and KES with small balances |
+| Add Money | Demo top-up: adds a random 1.00–500.99 to the selected wallet, to show the balance and home widget changing (a funding journey is out of scope) |
+
+Failures are deterministic on purpose (`@frozen`, wrong PIN, not enough
+balance) rather than random, so both the success and the failure path can be
+shown on demand in a live demo.
+
+## Not built / placeholders
+
+- **Signup:** out of the brief's scope. "Get started" on onboarding opens a
+  placeholder screen. Login is fully built.
+- **Send to bank**, the **P2P** tab, and **Invite** (for unknown TapTags) show
+  "coming soon".
+- **Add Money** is the demo top-up described above, not a funding flow.
 
 ## Structure
 
@@ -42,7 +55,8 @@ lib/
   features/
     auth/          login: fake auth repository, login controller, session
     dashboard/     wallets, currency selector, balance toggle, transactions list
-    transfer/      TapTag journey: lookup, amount, confirm, PIN, result
+    transfer/      TapTag journey: send sheet, beneficiaries, lookup, amount,
+                   confirm, PIN, result
     transactions/  transaction model
     settings/      theme mode
     onboarding/    splash + onboarding (built before the live scope was known)
@@ -51,6 +65,12 @@ lib/
 
 Money is stored as integer minor units (kobo, cents), never as doubles, so
 there are no rounding errors in balances or fees.
+
+Shared widgets in `core/widgets`, reused across features: `AppButton`
+(primary/light, loading state), `AppTextField` (plus `EmailField`,
+`PasswordField`), `AppPageScaffold` (back arrow, title, pinned bottom action),
+`ActionTile` (action sheets), `NumericKeypad` (amount and PIN) and
+`ResultView` (success/failure screens).
 
 ## Navigation
 
@@ -67,6 +87,11 @@ there are no rounding errors in balances or fees.
 - **Back behaviour:** the PIN screen replaces itself with the result. The
   result screen blocks Back. So a finished transfer can't be resubmitted by
   going back.
+- **Bottom-sheet steps:** as in the design, Amount and PIN open as
+  full-height bottom sheets. They are still routes: `SheetPage` is a
+  go_router `Page` backed by `ModalBottomSheetRoute`, so the guards and Back
+  behave like any other screen. Drag-to-dismiss is off, so an in-flight PIN
+  submission can't be swiped away.
 - **Home shell:** tabs for Home, P2P and Settings. A bottom navigation bar on
   phones and a navigation rail from 600px. Tabs sit in an `IndexedStack`, so
   each keeps its scroll position.
@@ -90,8 +115,8 @@ forces every screen to handle every case.
 | `transferSubmitProvider` | Idle / Submitting / IncorrectPin / Succeeded / Failed |
 
 A successful transfer hands the updated account summary to
-`dashboardProvider.applySummary`. The balance and transaction history then
-update immediately, with no refetch.
+`dashboardProvider.applySummary`. The balance, the transaction history and the
+Android home widget then update immediately, with no refetch.
 
 ## Mock data and transfer logic
 
@@ -100,9 +125,18 @@ wired in through providers: `FakeAuthRepository`, `FakeAccountRepository` (the
 ledger), `FakeRecipientDirectory` and `FakeTransferRepository`.
 
 Transfer flow:
-1. **Recipient:** TapTag input. Lookup shows the recipient's name, or a
-   not-found state. A transfer can't start without a found recipient.
-2. **Amount:** numeric keypad in the selected currency. `validateAmount`
+1. **Recipient:** Send Money opens a sheet: TapPay, or Send to bank ("coming
+   soon"). TapPay opens Beneficiaries: a searchable list of saved users,
+   fetched once and filtered on the device by name or TapTag, plus "New
+   account". Picking a beneficiary pre-fills the TapTag form; New account
+   opens it empty. The form looks the TapTag up 500 ms after typing stops
+   and shows the account name, or "Couldn't find @x" with an Invite action.
+   Each keystroke bumps a counter, so a slow older lookup can never overwrite
+   a newer one. Send money stays disabled until a recipient is found. An
+   optional description is saved as the transaction's note.
+2. **Amount:** numeric keypad in the wallet currency selected on the
+   dashboard. Amounts are whole units (the design's keypad has no decimal
+   key), so typing 5000 means 5,000.00, up to 9 digits. `validateAmount`
    rejects empty or zero amounts, and amounts that with the fee exceed the
    balance.
 3. **Confirm:** recipient name, TapTag, amount, fee and total debit. The fee
@@ -111,7 +145,9 @@ Transfer flow:
 4. **PIN:** four digits, submitted on the fourth. A wrong PIN clears the boxes
    and shows an error. Nothing is debited.
 5. **Result:** success shows a receipt with a `TP-yyyyMMdd-XXXXXX` reference.
-   Failure explains why, confirms no money moved, and offers to try again.
+   The same reference is the id of the new entry in the wallet history, so
+   the dashboard and the receipt match. Failure explains why, confirms no
+   money moved, and offers to try again with the same idempotency key.
 
 **Duplicate prevention: two layers.**
 - `TransferSubmitNotifier` ignores submits while one is in flight. The keypad
