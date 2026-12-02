@@ -42,10 +42,10 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.info,
   });
 
-  /// Light: gray50 (#F8FAFC) | Dark: gray900 (#0F172A). Screen background.
+  /// Light: gray50 (#F8FAFC) | Dark: darkBackground (#0B1D16). Screen background.
   final Color bgSurface;
 
-  /// Light: white (#FFFFFF) | Dark: gray800 (#1E293B). Cards, sheets.
+  /// Light: white (#FFFFFF) | Dark: darkBackground (#0B1D16). Cards, sheets.
   final Color bgCard;
 
   /// Light: primary500 (#00DC8A) | Dark: primary500 (#00DC8A). Primary buttons.
@@ -122,7 +122,7 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Light: gray200 (#E2E8F0) | Dark: gray700 (#334155). Dividers, outlines.
   final Color borderDefault;
 
-  /// Light: gray900 (#0F172A) | Dark: gray300 (#CBD5E1). Text field outline.
+  /// Light: gray800 (#1E293B) | Dark: gray300 (#CBD5E1). Text field outline.
   /// Darker than [borderDefault]: inputs need a clear edge, cards don't.
   final Color borderInput;
 
@@ -173,7 +173,7 @@ class AppColors extends ThemeExtension<AppColors> {
     iconOnBrand: AppPalette.gray900,
     iconBrand: AppPalette.primary700,
     borderDefault: AppPalette.gray200,
-    borderInput: AppPalette.gray900,
+    borderInput: AppPalette.gray800,
     borderFocus: AppPalette.primary600,
     borderError: AppPalette.error,
     borderSelected: AppPalette.primary500,
@@ -184,8 +184,8 @@ class AppColors extends ThemeExtension<AppColors> {
   );
 
   static const AppColors dark = AppColors(
-    bgSurface: AppPalette.gray900,
-    bgCard: AppPalette.gray800,
+    bgSurface: AppPalette.darkBackground,
+    bgCard: AppPalette.darkBackground,
     bgBrand: AppPalette.primary500,
     bgBrandDeep: AppPalette.primary950,
     bgLight: AppPalette.white,

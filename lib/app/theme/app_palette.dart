@@ -55,6 +55,9 @@ class AppPalette {
   static const Color gray800 = Color(0xFF1E293B);
   static const Color gray900 = Color(0xFF0F172A);
 
+  // Dark-mode screen and card background from Figma; not part of a ramp.
+  static const Color darkBackground = Color(0xFF0B1D16);
+
   // Semantics.
   static const Color info = Color(0xFF0085FF);
   static const Color success = Color(0xFF00DC8A);
