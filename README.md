@@ -136,6 +136,10 @@ only in the UI.
 
 ## What I'd improve with more time
 
+- **Closer Figma reproduction:** exact spacing, line heights and letter
+  spacing from Figma Inspect, icons and illustrations exported from the file
+  instead of Material stand-ins, and golden tests that compare key screens
+  against the frames.
 - **Responsiveness:** a width-based type and spacing scale (text grows by a
   step on tablets; reusable `Gap` spacers instead of raw `SizedBox`), applied
   across all screens.
