@@ -21,6 +21,7 @@ class AppTextField extends StatelessWidget {
     this.textInputAction,
     this.autofillHints,
     this.onSubmitted,
+    this.onChanged,
     this.enabled = true,
     this.autocorrect = true,
     this.enableSuggestions = true,
@@ -37,6 +38,7 @@ class AppTextField extends StatelessWidget {
   final TextInputAction? textInputAction;
   final Iterable<String>? autofillHints;
   final ValueChanged<String>? onSubmitted;
+  final ValueChanged<String>? onChanged;
   final bool enabled;
   final bool autocorrect;
   final bool enableSuggestions;
@@ -64,6 +66,7 @@ class AppTextField extends StatelessWidget {
           textInputAction: textInputAction,
           autofillHints: enabled ? autofillHints : null,
           onFieldSubmitted: onSubmitted,
+          onChanged: onChanged,
           enabled: enabled,
           autocorrect: autocorrect,
           enableSuggestions: enableSuggestions,

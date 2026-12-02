@@ -5,6 +5,7 @@ abstract interface class RecipientDirectory {
   /// The user with exactly this TapTag ('@' optional, any case), or null.
   Future<Recipient?> lookup(String tapTag);
 
-  /// Users whose name or TapTag contains [query]. An empty query returns all.
-  Future<List<Recipient>> search(String query);
+  /// The account's saved beneficiaries. A small list, fetched once and
+  /// filtered on the device with [matchesQuery].
+  Future<List<Recipient>> beneficiaries();
 }

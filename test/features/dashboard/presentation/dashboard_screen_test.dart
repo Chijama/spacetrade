@@ -131,6 +131,17 @@ void main() {
     expect(find.text('Account Statement is coming soon'), findsOneWidget);
   });
 
+  testWidgets('Send Money opens the send options sheet', (tester) async {
+    await _pump(tester, FakeAccountRepository(latency: Duration.zero));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Send Money'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Send money to a TapPay user'), findsOneWidget);
+    expect(find.text('Send to bank'), findsOneWidget);
+  });
+
   testWidgets('shows the error message and a retry button on failure', (
     tester,
   ) async {

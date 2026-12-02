@@ -10,6 +10,12 @@ void main() {
     );
   });
 
+  test('signed-out users are sent from any transfer screen to login', () {
+    for (final route in [AppRoutes.send, AppRoutes.sendAmount]) {
+      expect(authRedirect(signedIn: false, location: route), AppRoutes.login);
+    }
+  });
+
   test('signed-in users reach the dashboard', () {
     expect(authRedirect(signedIn: true, location: AppRoutes.dashboard), isNull);
   });

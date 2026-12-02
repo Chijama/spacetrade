@@ -9,15 +9,24 @@ import 'package:spacetrade/features/auth/presentation/login_screen.dart';
 import 'package:spacetrade/features/auth/presentation/signup_screen.dart';
 import 'package:spacetrade/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:spacetrade/features/onboarding/presentation/splash_screen.dart';
+import 'package:spacetrade/features/transfer/presentation/amount_screen.dart';
+import 'package:spacetrade/features/transfer/presentation/beneficiaries_screen.dart';
+import 'package:spacetrade/features/transfer/presentation/recipient_form_screen.dart';
+import 'package:spacetrade/features/transfer/presentation/transfer_flow_notifier.dart';
 
-/// Routes that need a signed-in user.
-const _protectedRoutes = {AppRoutes.dashboard};
+/// Routes that need a signed-in user, including everything under them
+/// (e.g. /send/amount).
+const _protectedRoutes = {AppRoutes.dashboard, AppRoutes.send};
+
+bool _isProtected(String location) => _protectedRoutes.any(
+      (route) => location == route || location.startsWith('$route/'),
+    );
 
 /// Sends a signed-out user who tries to open a protected route to login.
 /// Returns null to let navigation through. Pure, so it's unit-tested
 /// without building a router.
 String? authRedirect({required bool signedIn, required String location}) {
-  if (!signedIn && _protectedRoutes.contains(location)) return AppRoutes.login;
+  if (!signedIn && _isProtected(location)) return AppRoutes.login;
   return null;
 }
 
@@ -51,6 +60,27 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.dashboard,
         pageBuilder: (_, state) => _fade(state, const HomeShell()),
+      ),
+      GoRoute(
+        path: AppRoutes.send,
+        pageBuilder: (_, state) => _slide(state, const BeneficiariesScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.sendRecipient,
+        pageBuilder: (_, state) => _slide(
+          state,
+          RecipientFormScreen(
+            initialTapTag: state.uri.queryParameters['tag'],
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.sendAmount,
+        // A transfer can't continue without a looked-up recipient (e.g.
+        // after a restart or a deep link), so go back to the start.
+        redirect: (_, _) =>
+            ref.read(transferFlowProvider) == null ? AppRoutes.send : null,
+        pageBuilder: (_, state) => _slide(state, const AmountScreen()),
       ),
     ],
   );

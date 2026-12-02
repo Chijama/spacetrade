@@ -5,4 +5,9 @@ abstract final class AppRoutes {
   static const signup = '/signup';
   static const login = '/login';
   static const dashboard = '/dashboard';
+
+  // TapTag transfer flow.
+  static const send = '/send';
+  static const sendRecipient = '/send/recipient';
+  static const sendAmount = '/send/amount';
 }

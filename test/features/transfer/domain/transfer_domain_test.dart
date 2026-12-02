@@ -12,6 +12,20 @@ void main() {
     });
   });
 
+  group('matchesQuery', () {
+    const eunice = Recipient(tapTag: 'eunice', fullName: 'Eunice Okafor');
+
+    test('matches name or TapTag, any case, @ optional', () {
+      expect(matchesQuery(eunice, 'okaf'), isTrue);
+      expect(matchesQuery(eunice, '@EUN'), isTrue);
+      expect(matchesQuery(eunice, 'rafiu'), isFalse);
+    });
+
+    test('an empty query matches', () {
+      expect(matchesQuery(eunice, '  '), isTrue);
+    });
+  });
+
   group('transferFeeFor', () {
     test('is 1% of the amount, rounded', () {
       expect(transferFeeFor(10000), 100); // 100.00 -> 1.00

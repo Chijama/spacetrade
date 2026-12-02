@@ -21,3 +21,12 @@ final class Recipient {
 /// lowercases. " @JohnDoe" becomes "johndoe".
 String normalizeTapTag(String input) =>
     input.trim().replaceFirst(RegExp('^@'), '').toLowerCase();
+
+/// Whether [recipient]'s name or TapTag contains [query] (any case, '@'
+/// optional). An empty query matches everyone.
+bool matchesQuery(Recipient recipient, String query) {
+  final q = normalizeTapTag(query);
+  return q.isEmpty ||
+      recipient.tapTag.contains(q) ||
+      recipient.fullName.toLowerCase().contains(q);
+}

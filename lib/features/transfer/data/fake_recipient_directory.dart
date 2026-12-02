@@ -6,11 +6,11 @@ import 'package:spacetrade/features/transfer/domain/recipient_directory.dart';
 class FakeRecipientDirectory implements RecipientDirectory {
   FakeRecipientDirectory({
     this.lookupLatency = const Duration(milliseconds: 600),
-    this.searchLatency = const Duration(milliseconds: 200),
+    this.listLatency = const Duration(milliseconds: 400),
   });
 
   final Duration lookupLatency;
-  final Duration searchLatency;
+  final Duration listLatency;
 
   /// Exists, but transfers to it fail (see `FakeTransferRepository`).
   static const frozenTapTag = 'frozen';
@@ -36,15 +36,11 @@ class FakeRecipientDirectory implements RecipientDirectory {
     return recipients.firstWhereOrNull((r) => r.tapTag == tag);
   }
 
+  /// Everyone is a saved beneficiary, including @frozen so the failure path
+  /// is one tap away in a demo.
   @override
-  Future<List<Recipient>> search(String query) async {
-    await Future<void>.delayed(searchLatency);
-    final q = normalizeTapTag(query);
-    if (q.isEmpty) return recipients;
-    return recipients
-        .where(
-          (r) => r.tapTag.contains(q) || r.fullName.toLowerCase().contains(q),
-        )
-        .toList();
+  Future<List<Recipient>> beneficiaries() async {
+    await Future<void>.delayed(listLatency);
+    return recipients;
   }
 }

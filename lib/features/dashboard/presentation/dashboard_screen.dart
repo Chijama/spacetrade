@@ -12,6 +12,7 @@ import 'package:spacetrade/features/dashboard/presentation/widgets/kyc_banner.da
 import 'package:spacetrade/features/dashboard/presentation/widgets/more_actions_sheet.dart';
 import 'package:spacetrade/features/dashboard/presentation/widgets/quick_actions_row.dart';
 import 'package:spacetrade/features/dashboard/presentation/widgets/transactions_section.dart';
+import 'package:spacetrade/features/transfer/presentation/send_money_sheet.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -62,16 +63,12 @@ class _DashboardBody extends ConsumerWidget {
             BalanceSection(wallet: wallet),
             const SizedBox(height: 16),
             // Add Money is a demo top-up (no funding journey in scope).
-            // TEMP: Send Money opens the transfer flow once it's built.
             QuickActionsRow(
               onAddMoney:
                   isUpdating ? null : () => notifier.simulateCredit(currency),
               onSendMoney: isUpdating || wallet.balanceMinor <= 0
                   ? null
-                  : () => showComingSoon(
-                        ScaffoldMessenger.of(context),
-                        'Send Money',
-                      ),
+                  : () => showSendMoneySheet(context),
               onMore: () => showMoreActionsSheet(context),
             ),
             const SizedBox(height: 24),
