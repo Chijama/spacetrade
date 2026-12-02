@@ -28,7 +28,12 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<void> _start() async {
     await Future.wait([
       Future<void>.delayed(SplashScreen.minDuration),
-      _precacheIllustrations(),
+      // Capped so a stalled load can never hold the user on the splash;
+      // anything not cached by then loads on demand.
+      _precacheIllustrations().timeout(
+        SplashScreen.minDuration,
+        onTimeout: () {},
+      ),
     ]);
     if (!mounted) return;
     context.go(AppRoutes.onboarding);
