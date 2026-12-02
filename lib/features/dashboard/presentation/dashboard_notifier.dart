@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:math';
+import 'dart:math' show Random;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spacetrade/core/utils/currency.dart';
@@ -30,33 +30,20 @@ class DashboardNotifier extends Notifier<DashboardState> {
     return _load();
   }
 
-  /// TEMP: demo only, until the transfer feature exists. Adds a random
-  /// amount (1.00 to 500.99) to the [currency] wallet.
-  Future<void> simulateCredit(Currency currency) =>
-      _apply(currency, isDebit: false);
-
-  /// TEMP: demo only. Takes a random amount, never more than the balance,
-  /// from the [currency] wallet. Does nothing if the wallet is empty.
-  Future<void> simulateDebit(Currency currency) =>
-      _apply(currency, isDebit: true);
-
-  Future<void> _apply(Currency currency, {required bool isDebit}) async {
+  /// Demo top-up behind Add Money (the brief doesn't need a funding journey).
+  /// Adds a random amount (1.00 to 500.99) to the [currency] wallet, so the
+  /// balance and home widget can be shown changing.
+  Future<void> simulateCredit(Currency currency) async {
     final current = state;
     if (current is! DashboardSuccess || current.isUpdating) return;
-    final balance = current.summary.walletFor(currency).balanceMinor;
-    if (isDebit && balance <= 0) return;
-
-    final amountMinor = isDebit
-        ? -(1 + _random.nextInt(min(balance, 50000)))
-        : 100 + _random.nextInt(50000);
 
     state = DashboardSuccess(current.summary, isUpdating: true);
     try {
       final summary =
           await ref.read(accountRepositoryProvider).applyTransaction(
                 currency: currency,
-                amountMinor: amountMinor,
-                title: isDebit ? 'Demo debit' : 'Demo credit',
+                amountMinor: 100 + _random.nextInt(50000),
+                title: 'Demo credit',
               );
       if (!ref.mounted) return;
       _publish(summary);
@@ -65,6 +52,10 @@ class DashboardNotifier extends Notifier<DashboardState> {
       state = DashboardSuccess(current.summary);
     }
   }
+
+  /// Shows a summary that changed elsewhere (a completed transfer), so the
+  /// balance, history and home widget update without refetching.
+  void applySummary(AccountSummary summary) => _publish(summary);
 
   Future<void> _load() async {
     try {

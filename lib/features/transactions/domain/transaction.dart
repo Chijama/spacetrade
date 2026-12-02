@@ -11,13 +11,18 @@ final class Transaction {
     required this.amountMinor,
     required this.currency,
     required this.createdAt,
+    this.note,
   });
 
+  /// Unique id. For transfers this is the reference shown on the receipt.
   final String id;
   final String title;
   final int amountMinor;
   final Currency currency;
   final DateTime createdAt;
+
+  /// Optional description the sender typed.
+  final String? note;
 
   @override
   bool operator ==(Object other) =>
@@ -26,8 +31,10 @@ final class Transaction {
       other.title == title &&
       other.amountMinor == amountMinor &&
       other.currency == currency &&
-      other.createdAt == createdAt;
+      other.createdAt == createdAt &&
+      other.note == note;
 
   @override
-  int get hashCode => Object.hash(id, title, amountMinor, currency, createdAt);
+  int get hashCode =>
+      Object.hash(id, title, amountMinor, currency, createdAt, note);
 }

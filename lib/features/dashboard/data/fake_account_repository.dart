@@ -20,13 +20,15 @@ class FakeAccountRepository implements AccountRepository {
       Wallet(
         currency: Currency.usd,
         balanceMinor: 1250000,
-        lastTransaction: Transaction(
-          id: 'seed-1',
-          title: 'Salary',
-          amountMinor: 500000,
-          currency: Currency.usd,
-          createdAt: DateTime(2026, 12, 1),
-        ),
+        transactions: [
+          Transaction(
+            id: 'seed-1',
+            title: 'Salary',
+            amountMinor: 500000,
+            currency: Currency.usd,
+            createdAt: DateTime(2026, 12, 1),
+          ),
+        ],
       ),
       const Wallet(currency: Currency.gbp, balanceMinor: 42000),
       const Wallet(currency: Currency.eur, balanceMinor: 80000),
@@ -45,19 +47,23 @@ class FakeAccountRepository implements AccountRepository {
     required Currency currency,
     required int amountMinor,
     required String title,
+    String? id,
+    String? note,
   }) async {
     await Future<void>.delayed(latency);
     final current = _summary.walletFor(currency);
+    final transaction = Transaction(
+      id: id ?? 'tx-${_nextId++}',
+      title: title,
+      amountMinor: amountMinor,
+      currency: currency,
+      createdAt: DateTime.now(),
+      note: note,
+    );
     final updated = Wallet(
       currency: currency,
       balanceMinor: current.balanceMinor + amountMinor,
-      lastTransaction: Transaction(
-        id: 'tx-${_nextId++}',
-        title: title,
-        amountMinor: amountMinor,
-        currency: currency,
-        createdAt: DateTime.now(),
-      ),
+      transactions: [transaction, ...current.transactions],
     );
     _summary = AccountSummary(
       displayName: _summary.displayName,

@@ -61,14 +61,17 @@ class _DashboardBody extends ConsumerWidget {
             const SizedBox(height: 24),
             BalanceSection(wallet: wallet),
             const SizedBox(height: 16),
-            // TEMP: Add/Send apply a demo credit/debit until the transfer
-            // feature exists, so the home widget has changes to show.
+            // Add Money is a demo top-up (no funding journey in scope).
+            // TEMP: Send Money opens the transfer flow once it's built.
             QuickActionsRow(
               onAddMoney:
                   isUpdating ? null : () => notifier.simulateCredit(currency),
               onSendMoney: isUpdating || wallet.balanceMinor <= 0
                   ? null
-                  : () => notifier.simulateDebit(currency),
+                  : () => showComingSoon(
+                        ScaffoldMessenger.of(context),
+                        'Send Money',
+                      ),
               onMore: () => showMoreActionsSheet(context),
             ),
             const SizedBox(height: 24),

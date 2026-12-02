@@ -24,6 +24,8 @@ class _FailingRepository implements AccountRepository {
     required Currency currency,
     required int amountMinor,
     required String title,
+    String? id,
+    String? note,
   }) =>
       throw UnimplementedError();
 }

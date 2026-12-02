@@ -27,6 +27,8 @@ class _StubRepository implements AccountRepository {
     required Currency currency,
     required int amountMinor,
     required String title,
+    String? id,
+    String? note,
   }) =>
       throw UnimplementedError();
 }
@@ -116,39 +118,28 @@ void main() {
     final state = _success(container);
     final ngn = state.summary.walletFor(Currency.ngn);
     expect(state.isUpdating, isFalse);
-    expect(ngn.lastTransaction!.title, 'Demo credit');
-    expect(ngn.lastTransaction!.amountMinor, greaterThan(0));
-    expect(ngn.balanceMinor, 600000000 + ngn.lastTransaction!.amountMinor);
+    final credit = ngn.transactions.first;
+    expect(credit.title, 'Demo credit');
+    expect(credit.amountMinor, greaterThan(0));
+    expect(ngn.balanceMinor, 600000000 + credit.amountMinor);
     expect(state.summary.walletFor(Currency.usd).balanceMinor, 1250000);
     expect(widgetSync.synced.last, ngn);
   });
 
-  test('simulateDebit never takes more than the balance', () async {
-    final (container, _) =
+  test('applySummary shows the new summary and syncs the widget', () async {
+    final (container, widgetSync) =
         await _setUp(FakeAccountRepository(latency: Duration.zero));
     container.read(dashboardProvider);
     await pumpEventQueue();
 
-    await container.read(dashboardProvider.notifier).simulateDebit(Currency.gbp);
-
-    final gbp = _success(container).summary.walletFor(Currency.gbp);
-    expect(gbp.lastTransaction!.amountMinor, lessThan(0));
-    expect(gbp.balanceMinor, greaterThanOrEqualTo(0));
-  });
-
-  test('simulateDebit does nothing on an empty wallet', () async {
-    final (container, _) = await _setUp(
-      _StubRepository(
-        () async => const AccountSummary(displayName: 'Jimmy', wallets: []),
-      ),
+    const updated = AccountSummary(
+      displayName: 'Jimmy',
+      wallets: [Wallet(currency: Currency.ngn, balanceMinor: 100)],
     );
-    container.read(dashboardProvider);
-    await pumpEventQueue();
+    container.read(dashboardProvider.notifier).applySummary(updated);
 
-    // The stub throws if applyTransaction is reached.
-    await container.read(dashboardProvider.notifier).simulateDebit(Currency.ngn);
-
-    expect(_success(container).isUpdating, isFalse);
+    expect(_success(container).summary, updated);
+    expect(widgetSync.synced.last.balanceMinor, 100);
   });
 
   test('switching currency resyncs the widget with the new wallet', () async {

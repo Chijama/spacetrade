@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:spacetrade/app/theme/app_colors.dart';
 import 'package:spacetrade/app/theme/app_text_styles.dart';
 import 'package:spacetrade/core/utils/money_formatter.dart';
 import 'package:spacetrade/features/dashboard/domain/wallet.dart';
 import 'package:spacetrade/features/transactions/domain/transaction.dart';
 
-/// The selected wallet's recent activity, or the empty state.
+/// The selected wallet's history, newest first, or the empty state.
+///
+/// Shows every transaction: there's no separate history screen, so a cap
+/// would hide older ones with nowhere to see them.
 class TransactionsSection extends StatelessWidget {
   const TransactionsSection({super.key, required this.wallet});
 
@@ -22,8 +26,11 @@ class TransactionsSection extends StatelessWidget {
       children: [
         Text('Transactions', style: textStyles.body1Medium),
         const SizedBox(height: 16),
-        if (wallet.lastTransaction case final transaction?)
-          _TransactionTile(transaction: transaction)
+        if (wallet.hasTransactions)
+          for (final (i, transaction) in wallet.transactions.indexed) ...[
+            if (i > 0) const SizedBox(height: 8),
+            _TransactionTile(transaction: transaction),
+          ]
         else
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 64),
@@ -45,6 +52,8 @@ class TransactionsSection extends StatelessWidget {
 class _TransactionTile extends StatelessWidget {
   const _TransactionTile({required this.transaction});
 
+  static final _dateFormat = DateFormat('d MMM y, HH:mm');
+
   final Transaction transaction;
 
   @override
@@ -52,6 +61,10 @@ class _TransactionTile extends StatelessWidget {
     final colors = context.colors;
     final textStyles = context.textStyles;
     final isCredit = transaction.amountMinor >= 0;
+    final note = transaction.note;
+    final subtitle = note != null && note.isNotEmpty
+        ? note
+        : _dateFormat.format(transaction.createdAt);
 
     return Container(
       width: double.infinity,
@@ -69,10 +82,16 @@ class _TransactionTile extends StatelessWidget {
               children: [
                 Text(transaction.title, style: textStyles.body2Medium),
                 const SizedBox(height: 4),
-                Text('Last transaction', style: textStyles.captionRegular),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textStyles.captionRegular,
+                ),
               ],
             ),
           ),
+          const SizedBox(width: 12),
           Text(
             formatMinor(transaction.amountMinor, transaction.currency),
             style: textStyles.body2Medium.copyWith(

@@ -18,7 +18,7 @@ void main() {
     expect(summary.walletFor(Currency.ngn).balanceMinor, 600000000);
     expect(summary.walletFor(Currency.ngn).hasTransactions, isFalse);
     expect(summary.walletFor(Currency.usd).balanceMinor, 1250000);
-    expect(summary.walletFor(Currency.usd).lastTransaction?.title, 'Salary');
+    expect(summary.walletFor(Currency.usd).transactions.single.title, 'Salary');
   });
 
   test('applyTransaction changes only that wallet and is kept for later',
@@ -31,12 +31,33 @@ void main() {
 
     final usd = summary.walletFor(Currency.usd);
     expect(usd.balanceMinor, 1248000);
-    expect(usd.lastTransaction?.amountMinor, -2000);
-    expect(usd.lastTransaction?.currency, Currency.usd);
+    expect(usd.transactions.first.amountMinor, -2000);
+    expect(usd.transactions.first.currency, Currency.usd);
     expect(summary.walletFor(Currency.ngn).balanceMinor, 600000000);
     expect(summary.wallets.map((w) => w.currency), Currency.values);
 
     final refetched = await repository.fetchSummary();
     expect(refetched.walletFor(Currency.usd).balanceMinor, 1248000);
+  });
+
+  test('applyTransaction keeps history newest first with id and note',
+      () async {
+    await repository.applyTransaction(
+      currency: Currency.usd,
+      amountMinor: -100,
+      title: 'First',
+    );
+    final summary = await repository.applyTransaction(
+      currency: Currency.usd,
+      amountMinor: -200,
+      title: 'Second',
+      id: 'TP-REF',
+      note: 'Lunch',
+    );
+
+    final history = summary.walletFor(Currency.usd).transactions;
+    expect(history.map((t) => t.title), ['Second', 'First', 'Salary']);
+    expect(history.first.id, 'TP-REF');
+    expect(history.first.note, 'Lunch');
   });
 }
