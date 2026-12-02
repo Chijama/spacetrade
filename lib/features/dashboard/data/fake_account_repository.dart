@@ -52,6 +52,10 @@ class FakeAccountRepository implements AccountRepository {
   }) async {
     await Future<void>.delayed(latency);
     final current = _summary.walletFor(currency);
+    // The ledger's own rule, checked here so no caller can overdraw.
+    if (current.balanceMinor + amountMinor < 0) {
+      throw const InsufficientBalance();
+    }
     final transaction = Transaction(
       id: id ?? 'tx-${_nextId++}',
       title: title,
