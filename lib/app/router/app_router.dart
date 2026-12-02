@@ -11,6 +11,7 @@ import 'package:spacetrade/features/onboarding/presentation/onboarding_screen.da
 import 'package:spacetrade/features/onboarding/presentation/splash_screen.dart';
 import 'package:spacetrade/features/transfer/presentation/amount_screen.dart';
 import 'package:spacetrade/features/transfer/presentation/beneficiaries_screen.dart';
+import 'package:spacetrade/features/transfer/presentation/pin_screen.dart';
 import 'package:spacetrade/features/transfer/presentation/recipient_form_screen.dart';
 import 'package:spacetrade/features/transfer/presentation/transfer_flow_notifier.dart';
 
@@ -81,6 +82,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         redirect: (_, _) =>
             ref.read(transferFlowProvider) == null ? AppRoutes.send : null,
         pageBuilder: (_, state) => _slide(state, const AmountScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.sendPin,
+        // Needs a confirmed amount, not just a recipient.
+        redirect: (_, _) => ref.read(transferFlowProvider)?.request == null
+            ? AppRoutes.send
+            : null,
+        pageBuilder: (_, state) => _slide(state, const PinScreen()),
       ),
     ],
   );

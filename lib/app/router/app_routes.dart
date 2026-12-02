@@ -10,4 +10,5 @@ abstract final class AppRoutes {
   static const send = '/send';
   static const sendRecipient = '/send/recipient';
   static const sendAmount = '/send/amount';
+  static const sendPin = '/send/pin';
 }

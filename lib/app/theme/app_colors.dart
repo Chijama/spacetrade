@@ -17,12 +17,14 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.bgError,
     required this.bgOverlay,
     required this.bgSelected,
+    required this.bgAccent,
     required this.textPrimary,
     required this.textSecondary,
     required this.textDisabled,
     required this.textOnBrand,
     required this.textOnBrandDeep,
     required this.textOnLight,
+    required this.textOnAccent,
     required this.textError,
     required this.textSuccess,
     required this.iconPrimary,
@@ -30,6 +32,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.iconOnBrand,
     required this.iconBrand,
     required this.borderDefault,
+    required this.borderInput,
     required this.borderFocus,
     required this.borderError,
     required this.borderSelected,
@@ -71,6 +74,10 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Light: primary50 (#E6FCF3) | Dark: primary900 (#002C1C). Selected list row.
   final Color bgSelected;
 
+  /// Light: secondary500 (#FFD600) | Dark: secondary500 (#FFD600). Accent
+  /// badges (the coin on the amount screen).
+  final Color bgAccent;
+
   /// Light: gray900 (#0F172A) | Dark: gray50 (#F8FAFC). Main text.
   final Color textPrimary;
 
@@ -89,6 +96,9 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// Light: gray900 (#0F172A) | Dark: gray900 (#0F172A). Text on [bgLight].
   final Color textOnLight;
+
+  /// Light: gray900 (#0F172A) | Dark: gray900 (#0F172A). Text on [bgAccent].
+  final Color textOnAccent;
 
   /// Light: error (#FF5555) | Dark: error (#FF5555). Error messages.
   final Color textError;
@@ -111,6 +121,10 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// Light: gray200 (#E2E8F0) | Dark: gray700 (#334155). Dividers, outlines.
   final Color borderDefault;
+
+  /// Light: gray900 (#0F172A) | Dark: gray300 (#CBD5E1). Text field outline.
+  /// Darker than [borderDefault]: inputs need a clear edge, cards don't.
+  final Color borderInput;
 
   /// Light: primary600 (#00B06E) | Dark: primary500 (#00DC8A). Focused input outline.
   final Color borderFocus;
@@ -144,12 +158,14 @@ class AppColors extends ThemeExtension<AppColors> {
     bgError: AppPalette.errorAlpha10,
     bgOverlay: AppPalette.blackAlpha50,
     bgSelected: AppPalette.primary50,
+    bgAccent: AppPalette.secondary500,
     textPrimary: AppPalette.gray900,
     textSecondary: AppPalette.gray500,
     textDisabled: AppPalette.gray400,
     textOnBrand: AppPalette.gray900,
     textOnBrandDeep: AppPalette.white,
     textOnLight: AppPalette.gray900,
+    textOnAccent: AppPalette.gray900,
     textError: AppPalette.error,
     textSuccess: AppPalette.primary700,
     iconPrimary: AppPalette.gray900,
@@ -157,6 +173,7 @@ class AppColors extends ThemeExtension<AppColors> {
     iconOnBrand: AppPalette.gray900,
     iconBrand: AppPalette.primary700,
     borderDefault: AppPalette.gray200,
+    borderInput: AppPalette.gray900,
     borderFocus: AppPalette.primary600,
     borderError: AppPalette.error,
     borderSelected: AppPalette.primary500,
@@ -177,12 +194,14 @@ class AppColors extends ThemeExtension<AppColors> {
     bgError: AppPalette.errorAlpha20,
     bgOverlay: AppPalette.blackAlpha50,
     bgSelected: AppPalette.primary900,
+    bgAccent: AppPalette.secondary500,
     textPrimary: AppPalette.gray50,
     textSecondary: AppPalette.gray400,
     textDisabled: AppPalette.gray600,
     textOnBrand: AppPalette.gray900,
     textOnBrandDeep: AppPalette.white,
     textOnLight: AppPalette.gray900,
+    textOnAccent: AppPalette.gray900,
     textError: AppPalette.error,
     textSuccess: AppPalette.primary500,
     iconPrimary: AppPalette.gray50,
@@ -190,6 +209,7 @@ class AppColors extends ThemeExtension<AppColors> {
     iconOnBrand: AppPalette.gray900,
     iconBrand: AppPalette.primary500,
     borderDefault: AppPalette.gray700,
+    borderInput: AppPalette.gray300,
     borderFocus: AppPalette.primary500,
     borderError: AppPalette.error,
     borderSelected: AppPalette.primary500,
@@ -211,12 +231,14 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? bgError,
     Color? bgOverlay,
     Color? bgSelected,
+    Color? bgAccent,
     Color? textPrimary,
     Color? textSecondary,
     Color? textDisabled,
     Color? textOnBrand,
     Color? textOnBrandDeep,
     Color? textOnLight,
+    Color? textOnAccent,
     Color? textError,
     Color? textSuccess,
     Color? iconPrimary,
@@ -224,6 +246,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? iconOnBrand,
     Color? iconBrand,
     Color? borderDefault,
+    Color? borderInput,
     Color? borderFocus,
     Color? borderError,
     Color? borderSelected,
@@ -243,12 +266,14 @@ class AppColors extends ThemeExtension<AppColors> {
       bgError: bgError ?? this.bgError,
       bgOverlay: bgOverlay ?? this.bgOverlay,
       bgSelected: bgSelected ?? this.bgSelected,
+      bgAccent: bgAccent ?? this.bgAccent,
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
       textDisabled: textDisabled ?? this.textDisabled,
       textOnBrand: textOnBrand ?? this.textOnBrand,
       textOnBrandDeep: textOnBrandDeep ?? this.textOnBrandDeep,
       textOnLight: textOnLight ?? this.textOnLight,
+      textOnAccent: textOnAccent ?? this.textOnAccent,
       textError: textError ?? this.textError,
       textSuccess: textSuccess ?? this.textSuccess,
       iconPrimary: iconPrimary ?? this.iconPrimary,
@@ -256,6 +281,7 @@ class AppColors extends ThemeExtension<AppColors> {
       iconOnBrand: iconOnBrand ?? this.iconOnBrand,
       iconBrand: iconBrand ?? this.iconBrand,
       borderDefault: borderDefault ?? this.borderDefault,
+      borderInput: borderInput ?? this.borderInput,
       borderFocus: borderFocus ?? this.borderFocus,
       borderError: borderError ?? this.borderError,
       borderSelected: borderSelected ?? this.borderSelected,
@@ -280,12 +306,14 @@ class AppColors extends ThemeExtension<AppColors> {
       bgError: Color.lerp(bgError, other.bgError, t)!,
       bgOverlay: Color.lerp(bgOverlay, other.bgOverlay, t)!,
       bgSelected: Color.lerp(bgSelected, other.bgSelected, t)!,
+      bgAccent: Color.lerp(bgAccent, other.bgAccent, t)!,
       textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
       textDisabled: Color.lerp(textDisabled, other.textDisabled, t)!,
       textOnBrand: Color.lerp(textOnBrand, other.textOnBrand, t)!,
       textOnBrandDeep: Color.lerp(textOnBrandDeep, other.textOnBrandDeep, t)!,
       textOnLight: Color.lerp(textOnLight, other.textOnLight, t)!,
+      textOnAccent: Color.lerp(textOnAccent, other.textOnAccent, t)!,
       textError: Color.lerp(textError, other.textError, t)!,
       textSuccess: Color.lerp(textSuccess, other.textSuccess, t)!,
       iconPrimary: Color.lerp(iconPrimary, other.iconPrimary, t)!,
@@ -293,6 +321,7 @@ class AppColors extends ThemeExtension<AppColors> {
       iconOnBrand: Color.lerp(iconOnBrand, other.iconOnBrand, t)!,
       iconBrand: Color.lerp(iconBrand, other.iconBrand, t)!,
       borderDefault: Color.lerp(borderDefault, other.borderDefault, t)!,
+      borderInput: Color.lerp(borderInput, other.borderInput, t)!,
       borderFocus: Color.lerp(borderFocus, other.borderFocus, t)!,
       borderError: Color.lerp(borderError, other.borderError, t)!,
       borderSelected: Color.lerp(borderSelected, other.borderSelected, t)!,
