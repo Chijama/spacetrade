@@ -17,11 +17,12 @@ class $AssetsPngGen {
   /// File path: assets/png/.gitkeep
   String get aGitkeep => 'assets/png/.gitkeep';
 
-  /// File path: assets/png/Frame3.png
-  AssetGenImage get frame3 => const AssetGenImage('assets/png/Frame3.png');
+  /// File path: assets/png/onboarding_send.png
+  AssetGenImage get onboardingSend =>
+      const AssetGenImage('assets/png/onboarding_send.png');
 
   /// List of all assets
-  List<dynamic> get values => [aGitkeep, frame3];
+  List<dynamic> get values => [aGitkeep, onboardingSend];
 }
 
 class $AssetsSvgGen {
@@ -33,19 +34,11 @@ class $AssetsSvgGen {
   /// File path: assets/svg/onboarding_cards.svg
   String get onboardingCards => 'assets/svg/onboarding_cards.svg';
 
-  /// File path: assets/svg/onboarding_send.svg
-  String get onboardingSend => 'assets/svg/onboarding_send.svg';
-
   /// File path: assets/svg/onboarding_worldwide.svg
   String get onboardingWorldwide => 'assets/svg/onboarding_worldwide.svg';
 
   /// List of all assets
-  List<String> get values => [
-    aGitkeep,
-    onboardingCards,
-    onboardingSend,
-    onboardingWorldwide,
-  ];
+  List<String> get values => [aGitkeep, onboardingCards, onboardingWorldwide];
 }
 
 abstract final class Assets {

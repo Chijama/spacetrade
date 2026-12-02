@@ -12,7 +12,7 @@ import 'package:spacetrade/features/onboarding/presentation/onboarding_slide.dar
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
-  static const minDuration = Duration(milliseconds: 1500);
+  static const minDuration = Duration(milliseconds: 3000);
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();

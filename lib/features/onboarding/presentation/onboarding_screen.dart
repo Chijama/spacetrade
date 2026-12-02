@@ -30,6 +30,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final _controller = PageController();
   int _page = 0;
 
+  /// Fractional page while swiping (1.4 = 40% of the way from page 1 to 2).
+  /// Falls back to the settled page before the PageView has laid out.
+  double get _scrollPage {
+    if (_controller.hasClients && _controller.position.haveDimensions) {
+      return _controller.page ?? _page.toDouble();
+    }
+    return _page.toDouble();
+  }
+
   @override
   void dispose() {
     _controller.dispose();
@@ -62,9 +71,27 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               controller: _controller,
                               itemCount: onboardingSlides.length,
                               onPageChanged: (i) => setState(() => _page = i),
-                              itemBuilder: (_, i) => _SlideView(
-                                slide: onboardingSlides[i],
-                                illustrationHeight: illustrationHeight,
+                              // Crossfade instead of slide: the swipe still
+                              // drives the PageView, but each page is shifted
+                              // back to the centre and faded by how far it is
+                              // from the current scroll position.
+                              itemBuilder: (_, i) => AnimatedBuilder(
+                                animation: _controller,
+                                builder: (_, _) {
+                                  final offset = _scrollPage - i;
+                                  return Transform.translate(
+                                    offset: Offset(
+                                      offset * constraints.maxWidth,
+                                      0,
+                                    ),
+                                    child: _SlideView(
+                                      slide: onboardingSlides[i],
+                                      illustrationHeight: illustrationHeight,
+                                      visibility:
+                                          (1 - offset.abs()).clamp(0.0, 1.0),
+                                    ),
+                                  );
+                                },
                               ),
                             ),
                             // Fixed between illustration and heading, so it
@@ -111,10 +138,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 }
 
 class _SlideView extends StatelessWidget {
-  const _SlideView({required this.slide, required this.illustrationHeight});
+  const _SlideView({
+    required this.slide,
+    required this.illustrationHeight,
+    required this.visibility,
+  });
 
   final OnboardingSlide slide;
   final double illustrationHeight;
+
+  /// 1 = this slide is fully on screen, 0 = fully swiped away.
+  final double visibility;
+
+  /// The heading only shows in the last 60% of the fade, so two headings
+  /// never overlap mid-swipe and the text settles just after the image.
+  static const _headingCurve = Interval(0.4, 1, curve: Curves.easeOut);
 
   @override
   Widget build(BuildContext context) {
@@ -128,21 +166,28 @@ class _SlideView extends StatelessWidget {
       child: Column(
         children: [
           const SizedBox(height: _OnboardingScreenState._topGap),
-          SizedBox(
-            height: illustrationHeight,
-            child: slide.isSvg
-                ? SvgPicture.asset(slide.asset, fit: BoxFit.contain)
-                : Image.asset(slide.asset, fit: BoxFit.contain),
+          Opacity(
+            opacity: visibility,
+            child: SizedBox(
+              height: illustrationHeight,
+              child: slide.isSvg
+                  ? SvgPicture.asset(slide.asset, fit: BoxFit.contain)
+                  : Image.asset(slide.asset, fit: BoxFit.contain),
+            ),
           ),
           const SizedBox(height: gapBelowIllustration),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Text(
-              slide.title,
-              textAlign: TextAlign.center,
-              style: context.textStyles.h2Bold.copyWith(
-                color: colors.textOnBrandDeep,
-                height: 1.2,
+          Opacity(
+            opacity: _headingCurve.transform(visibility),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Text(
+                slide.title,
+                textAlign: TextAlign.center,
+                style: context.textStyles.h1Bold.copyWith(
+                  color: colors.textOnBrandDeep,
+                  fontSize: 48,
+                  height: 1.2,
+                ),
               ),
             ),
           ),
