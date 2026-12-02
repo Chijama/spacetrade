@@ -1,76 +1,154 @@
-# TapPay (spacetrade)
+# TapPay
 
-Flutter fintech practice app: balance dashboard, PIN-protected transfer flow,
-light/dark theme, Android home widget. Android only.
+A Flutter build of three connected TapPay journeys from the Figma designs:
+**Login → Wallet dashboard → TapTag transfer**. Every backend call is a mock
+with simulated latency. No real money or credentials are involved.
 
-## Stack
-
-- Flutter stable 3.44.0, Dart 3.12.0
-- State management: `flutter_riverpod`
-- Routing: `go_router`
-- Persistence: `shared_preferences`
-- Home widget bridge: `home_widget`
-- Other: `share_plus`, `intl`
-- Android application id: `com.example.spacetrade`
-
-## Architecture
-
-Feature-first, with a domain / data / presentation split per feature.
-
-```
-lib/
-  app/            root widget, router, theme
-    router/       app_router.dart, app_routes.dart, transitions.dart
-    theme/        color tokens (palette + semantic AppColors extension)
-  core/           code shared across features (utils, storage)
-  features/
-    auth/         PIN, biometrics
-    dashboard/    balance and transactions overview
-    <feature>/
-      domain/        models, repository interfaces (no Flutter imports)
-      data/          repository implementations (fake, 1.5s Future.delayed)
-      presentation/  screens and notifiers
-assets/
-  png/
-  svg/
-```
-
-Rules: state classes are immutable, UI state is a sealed class
-(Loading, Success, Failure, Empty) matched with pattern matching, and business
-logic lives in notifiers and repositories, never in widgets.
-
-## Setup log
-
-| Date | Change |
-|---|---|
-| 2026-12-02 | Checked toolchain with `flutter doctor`: Flutter, Android toolchain and connected device OK. Visual Studio missing, which only affects Windows desktop builds and is irrelevant here. |
-| 2026-12-02 | Target device: LDPlayer emulator, `emulator-5554`, Android 9 (API 28). |
-| 2026-12-02 | Moved `lib/router/` to `lib/app/router/` (files unchanged). |
-| 2026-12-02 | Created `assets/png/` and `assets/svg/` (each holds a `.gitkeep` so git tracks the empty folder), because `pubspec.yaml` declares both. |
-| 2026-12-02 | Kept `build_runner`, `flutter_gen_runner` and the `assets:` block in `pubspec.yaml` as they were. |
-| 2026-12-02 | Added `home_widget` to `pubspec.yaml`. |
-| 2026-12-02 | Added placeholder color tokens: `lib/app/theme/app_palette.dart` (primitives) and `lib/app/theme/app_colors.dart` (semantic `ThemeExtension`, light and dark). Colors are dummy values until the Figma palette is available. |
-| 2026-12-02 | Added `lib/app/theme/app_text_styles.dart`: 8 semantic text styles as a `ThemeExtension`, colored from `AppColors`. Sizes and weights are placeholders. |
-| 2026-12-02 | Added `lib/app/theme/app_theme.dart` (`AppTheme.light` and `AppTheme.dark`, wiring `AppColors` and `AppTextStyles` into `ThemeData`). Added `///` doc comments with size and weight on text styles and light/dark values on every semantic color. |
-| 2026-12-02 | Added `lib/core/storage/storage_providers.dart` (`sharedPreferencesProvider`, overridden in `main`) and `lib/app/theme/theme_notifier.dart` (`themeModeProvider`: System default, Light, Dark, saved as the mode name). Unit tests in `test/app/theme/theme_notifier_test.dart` (4 tests, passing). |
-| 2026-12-02 | Wired the theme into the app: `lib/main.dart` (loads `SharedPreferences`, `ProviderScope` override), `lib/app/app.dart` (`TapPayApp`, `MaterialApp` with light, dark and saved mode), placeholder `lib/features/dashboard/presentation/dashboard_screen.dart`. Replaced the counter test with `test/app/app_test.dart`. `flutter analyze` clean, 5 tests passing. Not yet run on the emulator. |
-| 2026-12-02 | Added temporary theme selector `lib/app/theme/theme_mode_selector.dart` (System / Light / Dark `SegmentedButton`) on the dashboard placeholder, with a widget test. `flutter analyze` clean, 6 tests passing. Not yet checked on the emulator. |
-| 2026-12-02 | Dashboard feature. Domain: `Transaction`, `AccountSummary`, `AccountRepository` interface (money as integer minor units). Data: `FakeAccountRepository` (1.5s simulated latency) and `accountRepositoryProvider`. Presentation: sealed `DashboardState` (Loading, Success, Failure, Empty), `DashboardNotifier`, `DashboardScreen` with a demo send button. `core/utils/money_formatter.dart` for display. `flutter analyze` clean, 21 tests passing. Not yet checked on the emulator. |
-| 2026-12-02 | Removed the demo send button and `sendMoney` from the dashboard: sending money belongs in a transfer feature, not the dashboard. Dashboard is read-only (balance and last transaction). `flutter analyze` clean, 15 tests passing. |
-| 2026-12-02 | Android home widget (first version, one `TextView` showing the balance). Native: `res/layout/tappay_widget.xml`, `res/xml/tappay_widget_info.xml`, `TapPayWidgetProvider.kt` (extends `HomeWidgetProvider`, tap opens the app), `<receiver>` in `AndroidManifest.xml`. Dart: `features/widgets_bridge` (`WidgetSyncService` interface, `HomeWidgetSyncService`, provider); the dashboard syncs after every load. TEMP demo button `simulateBalanceChange()` applies a random credit or debit through the repository. `flutter analyze` clean, 19 tests passing. Native build not yet verified on the emulator. |
-| 2026-12-02 | Renamed `lib/features/pin/` to `lib/features/auth/` to match the brief's folder layout. |
-
-## Known state and open items
-
-- The router files in `lib/app/router/` are still fully commented out and are not used yet;
-  they will be rebuilt for TapPay.
-- The app uses plain `MaterialApp` with a placeholder home screen; the router is not wired yet.
-- The theme selector is temporary scaffolding on the dashboard placeholder; its final place depends on the Figma.
+Target: Android (emulator or device). Built on Windows, so iOS is untested.
 
 ## Run
 
 ```
 flutter pub get
-flutter run -d emulator-5554
+flutter run
 flutter test
 ```
+
+Flutter 3.44 / Dart 3.12. Debug builds open inside Device Preview, so layouts
+can be checked across screen sizes. Release builds don't include it.
+
+## Demo cheat sheet
+
+| What | Value |
+|---|---|
+| Login | `jimmy@tappay.app` / `password123` (anything else shows "Incorrect email or password") |
+| Transfer PIN | `1234` |
+| TapTags that exist | `johndoe`, `eunice`, `rafiu`, `chidera`, `tunde`, `amaka`, `wanjiru`, `kwame`, `fatima`, `ifeoma` (`@` and case are ignored) |
+| Always-failing recipient | `frozen` (exists, but every transfer to it is refused) |
+| Unknown recipient | any other tag, e.g. `nobody` |
+| Fee | 1% of the amount, capped at 10.00 |
+| Starting balances | NGN 6,000,000.00, USD 12,500.00 (one "Salary" transaction), GBP, EUR and KES with small balances |
+
+## Structure
+
+Feature-first. Each feature splits into `domain` (models, rules, repository
+interfaces, no Flutter imports), `data` (fake implementations) and
+`presentation` (screens, widgets, Riverpod notifiers).
+
+```
+lib/
+  app/        router, home shell (bottom nav), theme (Figma colour + type tokens)
+  core/       shared utils (money formatting, validators), storage, shared widgets
+  features/
+    auth/          login: fake auth repository, login controller, session
+    dashboard/     wallets, currency selector, balance toggle, transactions list
+    transfer/      TapTag journey: lookup, amount, confirm, PIN, result
+    transactions/  transaction model
+    settings/      theme mode
+    onboarding/    splash + onboarding (built before the live scope was known)
+    widgets_bridge/ Android home widget (outside this assessment's scope)
+```
+
+Money is stored as integer minor units (kobo, cents), never as doubles, so
+there are no rounding errors in balances or fees.
+
+## Navigation
+
+`go_router`, configured in `lib/app/router/app_router.dart`. Paths live in
+`AppRoutes`.
+
+- **Auth guard:** `authRedirect()` is a pure function, unit-tested without a
+  router. It sends a signed-out user away from `/dashboard` and `/send/**` to
+  `/login`.
+- **Transfer-step guards:** each step redirects back to the start if its
+  prerequisite is missing, so a restart or deep link can't open a half-built
+  transfer. `/send/amount` needs a looked-up recipient, `/send/pin` needs a
+  confirmed amount, and `/send/result` needs a finished submission.
+- **Back behaviour:** the PIN screen replaces itself with the result. The
+  result screen blocks Back. So a finished transfer can't be resubmitted by
+  going back.
+- **Home shell:** tabs for Home, P2P and Settings. A bottom navigation bar on
+  phones and a navigation rail from 600px. Tabs sit in an `IndexedStack`, so
+  each keeps its scroll position.
+
+## State management: Riverpod
+
+Why Riverpod: dependencies are injected through providers, so tests swap in
+fakes with a one-line override. Notifiers need no `BuildContext`, so the logic
+is testable without widgets. UI states are sealed classes, so the compiler
+forces every screen to handle every case.
+
+| Provider | Holds |
+|---|---|
+| `authSessionProvider` | signed-in user (in memory) |
+| `loginControllerProvider` | Idle / Submitting / Success / Failure |
+| `dashboardProvider` | Loading / Success(summary) / Failure |
+| `selectedCurrencyProvider` | selected wallet currency (persisted) |
+| `balanceVisibleProvider` | balance shown or masked |
+| `recipientLookupProvider` | Idle / Searching / Found / NotFound / Failed |
+| `transferFlowProvider` | the in-progress transfer draft, shared across screens |
+| `transferSubmitProvider` | Idle / Submitting / IncorrectPin / Succeeded / Failed |
+
+A successful transfer hands the updated account summary to
+`dashboardProvider.applySummary`. The balance and transaction history then
+update immediately, with no refetch.
+
+## Mock data and transfer logic
+
+The fakes implement the same domain interfaces a real backend would, and are
+wired in through providers: `FakeAuthRepository`, `FakeAccountRepository` (the
+ledger), `FakeRecipientDirectory` and `FakeTransferRepository`.
+
+Transfer flow:
+1. **Recipient:** TapTag input. Lookup shows the recipient's name, or a
+   not-found state. A transfer can't start without a found recipient.
+2. **Amount:** numeric keypad in the selected currency. `validateAmount`
+   rejects empty or zero amounts, and amounts that with the fee exceed the
+   balance.
+3. **Confirm:** recipient name, TapTag, amount, fee and total debit. The fee
+   comes from the same `transferFeeFor` function the service charges with, so
+   what's shown is what's taken.
+4. **PIN:** four digits, submitted on the fourth. A wrong PIN clears the boxes,
+   shakes them and shows an error. Nothing is debited.
+5. **Result:** success shows a receipt with a `TP-yyyyMMdd-XXXXXX` reference.
+   Failure explains why, confirms no money moved, and offers to try again.
+
+**Duplicate prevention: two layers.**
+- `TransferSubmitNotifier` ignores submits while one is in flight. The keypad
+  and Back are also disabled during submission.
+- Each confirmed amount gets an idempotency key (a UUID) in
+  `TransferFlowNotifier.setAmount`. `FakeTransferRepository` remembers the
+  in-flight request for each key, so a duplicate arriving mid-request waits for
+  the first one instead of debiting twice. Only completed transfers are
+  remembered, so retrying after a wrong PIN works normally.
+
+The no-overdraw rule is enforced in the ledger (`FakeAccountRepository`), not
+only in the UI.
+
+## Tests
+
+115 tests (`flutter test`), covering:
+- **Domain:** fees, amount input and validation, TapTag normalisation.
+- **Fakes:** auth, ledger, recipient directory, idempotent transfers.
+- **Notifiers:** login, dashboard, currency, lookup, transfer flow, submit.
+- **Widgets:** login, dashboard, amount, the recipient flow, PIN and result.
+- **Routing:** auth redirect, home shell layout.
+
+## What I'd improve with more time
+
+- **Responsiveness:** a width-based type and spacing scale (text grows by a
+  step on tablets; reusable `Gap` spacers instead of raw `SizedBox`), applied
+  across all screens.
+- **A real API layer:** Dio with typed failures (network, server, validation),
+  and server-side PIN checks and idempotency.
+- **Security:** a PIN attempt limit with lockout, the session in
+  `flutter_secure_storage`, and biometric unlock.
+- **Persistence:** a persisted ledger. Today balances and history reset on
+  restart.
+- **Recent transactions across all wallets:** the dashboard list currently
+  shows only the selected currency's history.
+- **Logout:** with a router `refreshListenable`, so signing out on a protected
+  screen redirects immediately.
+- **Testing:** an integration test of the full journey, golden tests for key
+  screens, and accessibility and localisation passes.
+- **iOS:** verify on a Mac.
