@@ -14,6 +14,8 @@ import 'package:spacetrade/features/transfer/presentation/beneficiaries_screen.d
 import 'package:spacetrade/features/transfer/presentation/pin_screen.dart';
 import 'package:spacetrade/features/transfer/presentation/recipient_form_screen.dart';
 import 'package:spacetrade/features/transfer/presentation/transfer_flow_notifier.dart';
+import 'package:spacetrade/features/transfer/presentation/transfer_result_screen.dart';
+import 'package:spacetrade/features/transfer/presentation/transfer_submit_notifier.dart';
 
 /// Routes that need a signed-in user, including everything under them
 /// (e.g. /send/amount).
@@ -90,6 +92,15 @@ final routerProvider = Provider<GoRouter>((ref) {
             ? AppRoutes.send
             : null,
         pageBuilder: (_, state) => _slide(state, const PinScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.sendResult,
+        // Only meaningful right after a submission finished.
+        redirect: (_, _) => switch (ref.read(transferSubmitProvider)) {
+          SubmitSucceeded() || SubmitFailed() => null,
+          _ => AppRoutes.dashboard,
+        },
+        pageBuilder: (_, state) => _fade(state, const TransferResultScreen()),
       ),
     ],
   );
