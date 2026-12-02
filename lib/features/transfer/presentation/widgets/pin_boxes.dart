@@ -31,7 +31,7 @@ class PinBoxes extends StatelessWidget {
             height: 56,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: colors.bgCard,
+              color: colors.bgSurface,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: hasError

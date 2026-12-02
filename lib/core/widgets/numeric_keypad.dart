@@ -78,8 +78,9 @@ class _Key extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(8);
+    // Keys sit on a card-coloured sheet, so they use the surface colour.
     return Material(
-      color: context.colors.bgCard,
+      color: context.colors.bgSurface,
       borderRadius: radius,
       child: InkWell(
         borderRadius: radius,

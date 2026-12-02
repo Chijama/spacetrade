@@ -10,6 +10,7 @@ class AppPageScaffold extends StatelessWidget {
     required this.body,
     this.title,
     this.bottom,
+    this.backgroundColor,
   });
 
   static const maxContentWidth = 480.0;
@@ -20,9 +21,14 @@ class AppPageScaffold extends StatelessWidget {
   /// Pinned below the content, e.g. the primary button.
   final Widget? bottom;
 
+  /// Defaults to the theme's screen background. Sheets pass the card
+  /// colour so they read as a raised surface.
+  final Color? backgroundColor;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: backgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,

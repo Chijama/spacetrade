@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spacetrade/app/router/app_routes.dart';
+import 'package:spacetrade/app/router/sheet_page.dart';
 import 'package:spacetrade/app/router/transitions.dart';
 import 'package:spacetrade/app/shell/home_shell.dart';
 import 'package:spacetrade/features/auth/presentation/auth_session.dart';
@@ -83,7 +84,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         // after a restart or a deep link), so go back to the start.
         redirect: (_, _) =>
             ref.read(transferFlowProvider) == null ? AppRoutes.send : null,
-        pageBuilder: (_, state) => _slide(state, const AmountScreen()),
+        pageBuilder: (_, state) =>
+            SheetPage<void>(key: state.pageKey, child: const AmountScreen()),
       ),
       GoRoute(
         path: AppRoutes.sendPin,
@@ -91,7 +93,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         redirect: (_, _) => ref.read(transferFlowProvider)?.request == null
             ? AppRoutes.send
             : null,
-        pageBuilder: (_, state) => _slide(state, const PinScreen()),
+        pageBuilder: (_, state) =>
+            SheetPage<void>(key: state.pageKey, child: const PinScreen()),
       ),
       GoRoute(
         path: AppRoutes.sendResult,

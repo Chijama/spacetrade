@@ -82,6 +82,8 @@ class _PinScreenState extends ConsumerState<PinScreen>
     return PopScope(
       canPop: !submitting,
       child: AppPageScaffold(
+        // Shown as a sheet (see SheetPage), so it uses the card surface.
+        backgroundColor: colors.bgCard,
         body: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(

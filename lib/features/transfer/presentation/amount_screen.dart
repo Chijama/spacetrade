@@ -69,6 +69,8 @@ class _AmountScreenState extends ConsumerState<AmountScreen> {
     };
 
     return AppPageScaffold(
+      // Shown as a sheet (see SheetPage), so it uses the card surface.
+      backgroundColor: colors.bgCard,
       body: Column(
         children: [
           Expanded(
