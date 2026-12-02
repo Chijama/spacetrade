@@ -84,65 +84,86 @@ class _PinScreenState extends ConsumerState<PinScreen>
       child: AppPageScaffold(
         // Shown as a sheet (see SheetPage), so it uses the card surface.
         backgroundColor: colors.bgCard,
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Column(
-            children: [
-              TransferHeader(
-                badge: const AccentBadge(child: Icon(Icons.lock_outline)),
-                title: 'Confirm PIN',
-                subtitle: Text(
-                  'Enter your PIN to authorize this\ntransaction',
-                  textAlign: TextAlign.center,
-                  style: textStyles.body2Regular.copyWith(
-                    color: colors.textSecondary,
-                  ),
+        // Keypad pinned to the bottom (like the amount step); the header,
+        // boxes and status fill the space above and scroll on short screens.
+        body: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Column(
+                  children: [
+                    TransferHeader(
+                      badge: const AccentBadge(child: Icon(Icons.lock_outline)),
+                      title: 'Confirm PIN',
+                      subtitle: Text(
+                        'Enter your PIN to authorize this\ntransaction',
+                        textAlign: TextAlign.center,
+                        style: textStyles.body2Regular.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                    AnimatedBuilder(
+                      animation: _shake,
+                      builder: (_, child) {
+                        final t = _shake.value;
+                        // Damped side-to-side wobble.
+                        final dx = math.sin(t * math.pi * 6) * 10 * (1 - t);
+                        return Transform.translate(
+                          offset: Offset(dx, 0),
+                          child: child,
+                        );
+                      },
+                      child: PinBoxes(
+                        filled: _pin.length,
+                        hasError: _showError,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      height: 24,
+                      child: submitting
+                          ? Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const SizedBox.square(
+                                  dimension: 14,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'Authorizing…',
+                                  style: textStyles.captionRegular,
+                                ),
+                              ],
+                            )
+                          : _showError
+                          ? Text(
+                              PinScreen.incorrectPinMessage,
+                              style: textStyles.captionMedium.copyWith(
+                                color: colors.textError,
+                              ),
+                            )
+                          : null,
+                    ),
+                    const SizedBox(height: 24),
+                  ],
                 ),
               ),
-              const SizedBox(height: 32),
-              AnimatedBuilder(
-                animation: _shake,
-                builder: (_, child) {
-                  final t = _shake.value;
-                  // Damped side-to-side wobble.
-                  final dx = math.sin(t * math.pi * 6) * 10 * (1 - t);
-                  return Transform.translate(offset: Offset(dx, 0), child: child);
-                },
-                child: PinBoxes(filled: _pin.length, hasError: _showError),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                height: 24,
-                child: submitting
-                    ? Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const SizedBox.square(
-                            dimension: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                          const SizedBox(width: 8),
-                          Text('Authorizing…', style: textStyles.captionRegular),
-                        ],
-                      )
-                    : _showError
-                        ? Text(
-                            PinScreen.incorrectPinMessage,
-                            style: textStyles.captionMedium.copyWith(
-                              color: colors.textError,
-                            ),
-                          )
-                        : null,
-              ),
-              const SizedBox(height: 24),
-              NumericKeypad(
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+              child: NumericKeypad(
                 enabled: !submitting,
                 onDigit: _onDigit,
                 onBackspace: _onBackspace,
               ),
-              const SizedBox(height: 24),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
