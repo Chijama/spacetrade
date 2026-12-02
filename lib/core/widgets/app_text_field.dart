@@ -71,7 +71,8 @@ class AppTextField extends StatelessWidget {
           autocorrect: autocorrect,
           enableSuggestions: enableSuggestions,
           style: textStyles.body2Regular,
-          decoration: InputDecoration(hintText: hint, suffixIcon: suffixIcon),
+          decoration: InputDecoration( hintText: hint,           
+          suffixIcon: suffixIcon),
         ),
       ],
     );

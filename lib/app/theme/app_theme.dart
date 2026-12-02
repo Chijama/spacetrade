@@ -56,8 +56,8 @@ class AppTheme {
         errorStyle: textStyles.captionRegular.copyWith(
           color: colors.textError,
         ),
-        border: _outline(colors.borderDefault),
-        enabledBorder: _outline(colors.borderDefault),
+        border: _outline(colors.borderInput),
+        enabledBorder: _outline(colors.borderInput),
         disabledBorder: _outline(colors.bgDisabled),
         focusedBorder: _outline(colors.borderFocus, width: 1.5),
         errorBorder: _outline(colors.borderError),
