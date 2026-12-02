@@ -108,8 +108,8 @@ Transfer flow:
 3. **Confirm:** recipient name, TapTag, amount, fee and total debit. The fee
    comes from the same `transferFeeFor` function the service charges with, so
    what's shown is what's taken.
-4. **PIN:** four digits, submitted on the fourth. A wrong PIN clears the boxes,
-   shakes them and shows an error. Nothing is debited.
+4. **PIN:** four digits, submitted on the fourth. A wrong PIN clears the boxes
+   and shows an error. Nothing is debited.
 5. **Result:** success shows a receipt with a `TP-yyyyMMdd-XXXXXX` reference.
    Failure explains why, confirms no money moved, and offers to try again.
 
