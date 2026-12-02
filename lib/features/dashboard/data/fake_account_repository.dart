@@ -1,5 +1,7 @@
+import 'package:spacetrade/core/utils/currency.dart';
 import 'package:spacetrade/features/dashboard/domain/account_repository.dart';
 import 'package:spacetrade/features/dashboard/domain/account_summary.dart';
+import 'package:spacetrade/features/dashboard/domain/wallet.dart';
 import 'package:spacetrade/features/transactions/domain/transaction.dart';
 
 /// In-memory stand-in for a real backend. Every call waits [latency] to
@@ -11,13 +13,25 @@ class FakeAccountRepository implements AccountRepository {
 
   int _nextId = 1;
   AccountSummary _summary = AccountSummary(
-    balanceMinor: 1250000,
-    lastTransaction: Transaction(
-      id: 'seed-1',
-      title: 'Salary',
-      amountMinor: 500000,
-      createdAt: DateTime(2026, 12, 1),
-    ),
+    displayName: 'Jimmy',
+    wallets: [
+      // NGN has no transactions, matching the empty state in the design.
+      const Wallet(currency: Currency.ngn, balanceMinor: 600000000),
+      Wallet(
+        currency: Currency.usd,
+        balanceMinor: 1250000,
+        lastTransaction: Transaction(
+          id: 'seed-1',
+          title: 'Salary',
+          amountMinor: 500000,
+          currency: Currency.usd,
+          createdAt: DateTime(2026, 12, 1),
+        ),
+      ),
+      const Wallet(currency: Currency.gbp, balanceMinor: 42000),
+      const Wallet(currency: Currency.eur, balanceMinor: 80000),
+      const Wallet(currency: Currency.kes, balanceMinor: 1500000),
+    ],
   );
 
   @override
@@ -28,18 +42,30 @@ class FakeAccountRepository implements AccountRepository {
 
   @override
   Future<AccountSummary> applyTransaction({
+    required Currency currency,
     required int amountMinor,
     required String title,
   }) async {
     await Future<void>.delayed(latency);
-    _summary = AccountSummary(
-      balanceMinor: _summary.balanceMinor + amountMinor,
+    final current = _summary.walletFor(currency);
+    final updated = Wallet(
+      currency: currency,
+      balanceMinor: current.balanceMinor + amountMinor,
       lastTransaction: Transaction(
         id: 'tx-${_nextId++}',
         title: title,
         amountMinor: amountMinor,
+        currency: currency,
         createdAt: DateTime.now(),
       ),
+    );
+    _summary = AccountSummary(
+      displayName: _summary.displayName,
+      wallets: [
+        for (final wallet in _summary.wallets)
+          if (wallet.currency != currency) wallet,
+        updated,
+      ]..sort((a, b) => a.currency.index.compareTo(b.currency.index)),
     );
     return _summary;
   }

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:spacetrade/core/utils/money_formatter.dart';
-import 'package:spacetrade/features/dashboard/domain/account_summary.dart';
+import 'package:spacetrade/features/dashboard/domain/wallet.dart';
 import 'package:spacetrade/features/widgets_bridge/domain/widget_sync_service.dart';
 
 /// Writes values for the native widget, then asks Android to redraw it.
@@ -13,11 +13,11 @@ class HomeWidgetSyncService implements WidgetSyncService {
   static const androidProviderName = 'TapPayWidgetProvider';
 
   @override
-  Future<void> sync(AccountSummary summary) async {
+  Future<void> sync(Wallet wallet) async {
     try {
       await HomeWidget.saveWidgetData<String>(
         balanceKey,
-        formatMinor(summary.balanceMinor),
+        formatMinor(wallet.balanceMinor, wallet.currency),
       );
       await HomeWidget.updateWidget(androidName: androidProviderName);
     } catch (error) {

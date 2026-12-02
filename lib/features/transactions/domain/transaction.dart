@@ -1,18 +1,22 @@
+import 'package:spacetrade/core/utils/currency.dart';
+
 /// A single ledger entry.
 ///
-/// [amountMinor] is in minor units (12345 = 123.45). Negative means money
-/// out, positive means money in.
+/// [amountMinor] is in minor units of [currency] (12345 = 123.45). Negative
+/// means money out, positive means money in.
 final class Transaction {
   const Transaction({
     required this.id,
     required this.title,
     required this.amountMinor,
+    required this.currency,
     required this.createdAt,
   });
 
   final String id;
   final String title;
   final int amountMinor;
+  final Currency currency;
   final DateTime createdAt;
 
   @override
@@ -21,8 +25,9 @@ final class Transaction {
       other.id == id &&
       other.title == title &&
       other.amountMinor == amountMinor &&
+      other.currency == currency &&
       other.createdAt == createdAt;
 
   @override
-  int get hashCode => Object.hash(id, title, amountMinor, createdAt);
+  int get hashCode => Object.hash(id, title, amountMinor, currency, createdAt);
 }

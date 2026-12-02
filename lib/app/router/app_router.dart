@@ -5,7 +5,7 @@ import 'package:spacetrade/app/router/app_routes.dart';
 import 'package:spacetrade/app/router/transitions.dart';
 import 'package:spacetrade/features/auth/presentation/login_screen.dart';
 import 'package:spacetrade/features/auth/presentation/signup_screen.dart';
-import 'package:spacetrade/features/dashboard/presentation/dashboard_screen.dart';
+import 'package:spacetrade/app/shell/home_shell.dart';
 import 'package:spacetrade/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:spacetrade/features/onboarding/presentation/splash_screen.dart';
 
@@ -32,7 +32,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.dashboard,
-        pageBuilder: (_, state) => _fade(state, const DashboardScreen()),
+        pageBuilder: (_, state) => _fade(state, const HomeShell()),
       ),
     ],
   );

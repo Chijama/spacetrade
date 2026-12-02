@@ -40,6 +40,41 @@ class AppTheme {
         onSurface: colors.textPrimary,
       ),
       dividerTheme: DividerThemeData(color: colors.borderDefault),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: colors.bgCard,
+        dragHandleColor: colors.borderDefault,
+        showDragHandle: true,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: colors.bgCard,
+        indicatorColor: Colors.transparent,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? colors.iconBrand
+                : colors.iconSecondary,
+          ),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => textStyles.captionMedium.copyWith(
+            color: states.contains(WidgetState.selected)
+                ? colors.iconBrand
+                : colors.iconSecondary,
+          ),
+        ),
+      ),
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: colors.bgCard,
+        indicatorColor: Colors.transparent,
+        selectedIconTheme: IconThemeData(color: colors.iconBrand),
+        unselectedIconTheme: IconThemeData(color: colors.iconSecondary),
+        selectedLabelTextStyle:
+            textStyles.captionMedium.copyWith(color: colors.iconBrand),
+        unselectedLabelTextStyle: textStyles.captionMedium,
+      ),
       extensions: [colors, textStyles],
     );
   }

@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spacetrade/core/utils/currency.dart';
 import 'package:spacetrade/features/dashboard/data/account_repository_provider.dart';
 import 'package:spacetrade/features/dashboard/domain/account_summary.dart';
 import 'package:spacetrade/features/dashboard/presentation/dashboard_state.dart';
+import 'package:spacetrade/features/dashboard/presentation/selected_currency_notifier.dart';
 import 'package:spacetrade/features/widgets_bridge/data/widget_sync_service_provider.dart';
 
 final dashboardProvider =
@@ -15,6 +17,10 @@ class DashboardNotifier extends Notifier<DashboardState> {
 
   @override
   DashboardState build() {
+    // The widget shows the selected wallet, so switching currency resyncs it.
+    ref.listen(selectedCurrencyProvider, (_, _) {
+      if (state case DashboardSuccess(:final summary)) _syncWidget(summary);
+    });
     unawaited(_load());
     return const DashboardLoading();
   }
@@ -24,19 +30,33 @@ class DashboardNotifier extends Notifier<DashboardState> {
     return _load();
   }
 
-  /// TEMP: demo only, until the transfer feature exists. Applies a random
-  /// credit or debit so the home widget has a balance change to show.
-  Future<void> simulateBalanceChange() async {
+  /// TEMP: demo only, until the transfer feature exists. Adds a random
+  /// amount (1.00 to 500.99) to the [currency] wallet.
+  Future<void> simulateCredit(Currency currency) =>
+      _apply(currency, isDebit: false);
+
+  /// TEMP: demo only. Takes a random amount, never more than the balance,
+  /// from the [currency] wallet. Does nothing if the wallet is empty.
+  Future<void> simulateDebit(Currency currency) =>
+      _apply(currency, isDebit: true);
+
+  Future<void> _apply(Currency currency, {required bool isDebit}) async {
     final current = state;
     if (current is! DashboardSuccess || current.isUpdating) return;
+    final balance = current.summary.walletFor(currency).balanceMinor;
+    if (isDebit && balance <= 0) return;
+
+    final amountMinor = isDebit
+        ? -(1 + _random.nextInt(min(balance, 50000)))
+        : 100 + _random.nextInt(50000);
 
     state = DashboardSuccess(current.summary, isUpdating: true);
-    final amountMinor = _randomAmount(current.summary.balanceMinor);
     try {
       final summary =
           await ref.read(accountRepositoryProvider).applyTransaction(
+                currency: currency,
                 amountMinor: amountMinor,
-                title: amountMinor > 0 ? 'Demo credit' : 'Demo debit',
+                title: isDebit ? 'Demo debit' : 'Demo credit',
               );
       if (!ref.mounted) return;
       _publish(summary);
@@ -57,18 +77,14 @@ class DashboardNotifier extends Notifier<DashboardState> {
     }
   }
 
-  /// Shows [summary] and sends it to the home screen widget.
+  /// Shows [summary] and sends the selected wallet to the home screen widget.
   void _publish(AccountSummary summary) {
-    state = summary.lastTransaction == null
-        ? const DashboardEmpty()
-        : DashboardSuccess(summary);
-    unawaited(ref.read(widgetSyncServiceProvider).sync(summary));
+    state = DashboardSuccess(summary);
+    _syncWidget(summary);
   }
 
-  /// Between 1.00 and 500.99; a debit only if the balance can cover it.
-  int _randomAmount(int balanceMinor) {
-    final amount = 100 + _random.nextInt(50000);
-    final isDebit = _random.nextBool() && amount <= balanceMinor;
-    return isDebit ? -amount : amount;
+  void _syncWidget(AccountSummary summary) {
+    final wallet = summary.walletFor(ref.read(selectedCurrencyProvider));
+    unawaited(ref.read(widgetSyncServiceProvider).sync(wallet));
   }
 }

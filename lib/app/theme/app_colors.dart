@@ -16,6 +16,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.bgSuccess,
     required this.bgError,
     required this.bgOverlay,
+    required this.bgSelected,
     required this.textPrimary,
     required this.textSecondary,
     required this.textDisabled,
@@ -27,9 +28,11 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.iconPrimary,
     required this.iconSecondary,
     required this.iconOnBrand,
+    required this.iconBrand,
     required this.borderDefault,
     required this.borderFocus,
     required this.borderError,
+    required this.borderSelected,
     required this.success,
     required this.error,
     required this.warning,
@@ -65,6 +68,9 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Light: blackAlpha50 (50% black) | Dark: blackAlpha50 (50% black). Scrim behind modals.
   final Color bgOverlay;
 
+  /// Light: primary50 (#E6FCF3) | Dark: primary900 (#002C1C). Selected list row.
+  final Color bgSelected;
+
   /// Light: gray900 (#0F172A) | Dark: gray50 (#F8FAFC). Main text.
   final Color textPrimary;
 
@@ -99,6 +105,10 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Light: gray900 (#0F172A) | Dark: gray900 (#0F172A). Icons on brand green.
   final Color iconOnBrand;
 
+  /// Light: primary700 (#008453) | Dark: primary500 (#00DC8A). Active nav item.
+  /// Light deviates from Figma's #00DC8A, which is ~1.8:1 on white.
+  final Color iconBrand;
+
   /// Light: gray200 (#E2E8F0) | Dark: gray700 (#334155). Dividers, outlines.
   final Color borderDefault;
 
@@ -107,6 +117,9 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// Light: error (#FF5555) | Dark: error (#FF5555). Invalid input outline.
   final Color borderError;
+
+  /// Light: primary500 (#00DC8A) | Dark: primary500 (#00DC8A). Selected list row.
+  final Color borderSelected;
 
   /// Light: success (#00DC8A) | Dark: success (#00DC8A). Success status.
   final Color success;
@@ -130,6 +143,7 @@ class AppColors extends ThemeExtension<AppColors> {
     bgSuccess: AppPalette.primary50,
     bgError: AppPalette.errorAlpha10,
     bgOverlay: AppPalette.blackAlpha50,
+    bgSelected: AppPalette.primary50,
     textPrimary: AppPalette.gray900,
     textSecondary: AppPalette.gray500,
     textDisabled: AppPalette.gray400,
@@ -141,9 +155,11 @@ class AppColors extends ThemeExtension<AppColors> {
     iconPrimary: AppPalette.gray900,
     iconSecondary: AppPalette.gray500,
     iconOnBrand: AppPalette.gray900,
+    iconBrand: AppPalette.primary700,
     borderDefault: AppPalette.gray200,
     borderFocus: AppPalette.primary600,
     borderError: AppPalette.error,
+    borderSelected: AppPalette.primary500,
     success: AppPalette.success,
     error: AppPalette.error,
     warning: AppPalette.warning,
@@ -160,6 +176,7 @@ class AppColors extends ThemeExtension<AppColors> {
     bgSuccess: AppPalette.primary900,
     bgError: AppPalette.errorAlpha20,
     bgOverlay: AppPalette.blackAlpha50,
+    bgSelected: AppPalette.primary900,
     textPrimary: AppPalette.gray50,
     textSecondary: AppPalette.gray400,
     textDisabled: AppPalette.gray600,
@@ -171,9 +188,11 @@ class AppColors extends ThemeExtension<AppColors> {
     iconPrimary: AppPalette.gray50,
     iconSecondary: AppPalette.gray400,
     iconOnBrand: AppPalette.gray900,
+    iconBrand: AppPalette.primary500,
     borderDefault: AppPalette.gray700,
     borderFocus: AppPalette.primary500,
     borderError: AppPalette.error,
+    borderSelected: AppPalette.primary500,
     success: AppPalette.success,
     error: AppPalette.error,
     warning: AppPalette.warning,
@@ -191,6 +210,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? bgSuccess,
     Color? bgError,
     Color? bgOverlay,
+    Color? bgSelected,
     Color? textPrimary,
     Color? textSecondary,
     Color? textDisabled,
@@ -202,9 +222,11 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? iconPrimary,
     Color? iconSecondary,
     Color? iconOnBrand,
+    Color? iconBrand,
     Color? borderDefault,
     Color? borderFocus,
     Color? borderError,
+    Color? borderSelected,
     Color? success,
     Color? error,
     Color? warning,
@@ -220,6 +242,7 @@ class AppColors extends ThemeExtension<AppColors> {
       bgSuccess: bgSuccess ?? this.bgSuccess,
       bgError: bgError ?? this.bgError,
       bgOverlay: bgOverlay ?? this.bgOverlay,
+      bgSelected: bgSelected ?? this.bgSelected,
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
       textDisabled: textDisabled ?? this.textDisabled,
@@ -231,9 +254,11 @@ class AppColors extends ThemeExtension<AppColors> {
       iconPrimary: iconPrimary ?? this.iconPrimary,
       iconSecondary: iconSecondary ?? this.iconSecondary,
       iconOnBrand: iconOnBrand ?? this.iconOnBrand,
+      iconBrand: iconBrand ?? this.iconBrand,
       borderDefault: borderDefault ?? this.borderDefault,
       borderFocus: borderFocus ?? this.borderFocus,
       borderError: borderError ?? this.borderError,
+      borderSelected: borderSelected ?? this.borderSelected,
       success: success ?? this.success,
       error: error ?? this.error,
       warning: warning ?? this.warning,
@@ -254,6 +279,7 @@ class AppColors extends ThemeExtension<AppColors> {
       bgSuccess: Color.lerp(bgSuccess, other.bgSuccess, t)!,
       bgError: Color.lerp(bgError, other.bgError, t)!,
       bgOverlay: Color.lerp(bgOverlay, other.bgOverlay, t)!,
+      bgSelected: Color.lerp(bgSelected, other.bgSelected, t)!,
       textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
       textDisabled: Color.lerp(textDisabled, other.textDisabled, t)!,
@@ -265,9 +291,11 @@ class AppColors extends ThemeExtension<AppColors> {
       iconPrimary: Color.lerp(iconPrimary, other.iconPrimary, t)!,
       iconSecondary: Color.lerp(iconSecondary, other.iconSecondary, t)!,
       iconOnBrand: Color.lerp(iconOnBrand, other.iconOnBrand, t)!,
+      iconBrand: Color.lerp(iconBrand, other.iconBrand, t)!,
       borderDefault: Color.lerp(borderDefault, other.borderDefault, t)!,
       borderFocus: Color.lerp(borderFocus, other.borderFocus, t)!,
       borderError: Color.lerp(borderError, other.borderError, t)!,
+      borderSelected: Color.lerp(borderSelected, other.borderSelected, t)!,
       success: Color.lerp(success, other.success, t)!,
       error: Color.lerp(error, other.error, t)!,
       warning: Color.lerp(warning, other.warning, t)!,

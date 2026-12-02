@@ -1,15 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spacetrade/app/theme/app_colors.dart';
 import 'package:spacetrade/app/theme/app_text_styles.dart';
-import 'package:spacetrade/app/theme/theme_mode_selector.dart';
-import 'package:spacetrade/core/utils/money_formatter.dart';
+import 'package:spacetrade/core/widgets/coming_soon.dart';
+import 'package:spacetrade/features/dashboard/domain/account_summary.dart';
 import 'package:spacetrade/features/dashboard/presentation/dashboard_notifier.dart';
 import 'package:spacetrade/features/dashboard/presentation/dashboard_state.dart';
-import 'package:spacetrade/features/transactions/domain/transaction.dart';
+import 'package:spacetrade/features/dashboard/presentation/selected_currency_notifier.dart';
+import 'package:spacetrade/features/dashboard/presentation/widgets/balance_section.dart';
+import 'package:spacetrade/features/dashboard/presentation/widgets/dashboard_header.dart';
+import 'package:spacetrade/features/dashboard/presentation/widgets/kyc_banner.dart';
+import 'package:spacetrade/features/dashboard/presentation/widgets/more_actions_sheet.dart';
+import 'package:spacetrade/features/dashboard/presentation/widgets/quick_actions_row.dart';
+import 'package:spacetrade/features/dashboard/presentation/widgets/transactions_section.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
+
+  /// Content stops growing past this width and centres on tablets/desktop.
+  static const maxContentWidth = 560.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -17,59 +25,59 @@ class DashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: Column(
+        child: switch (state) {
+          DashboardLoading() =>
+            const Center(child: CircularProgressIndicator()),
+          DashboardFailure(:final message) => _FailureView(message),
+          DashboardSuccess(:final summary, :final isUpdating) =>
+            _DashboardBody(summary: summary, isUpdating: isUpdating),
+        },
+      ),
+    );
+  }
+}
+
+class _DashboardBody extends ConsumerWidget {
+  const _DashboardBody({required this.summary, required this.isUpdating});
+
+  final AccountSummary summary;
+  final bool isUpdating;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currency = ref.watch(selectedCurrencyProvider);
+    final wallet = summary.walletFor(currency);
+    final notifier = ref.read(dashboardProvider.notifier);
+
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints:
+            const BoxConstraints(maxWidth: DashboardScreen.maxContentWidth),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           children: [
-            Expanded(
-              child: switch (state) {
-                DashboardLoading() =>
-                  const Center(child: CircularProgressIndicator()),
-                DashboardEmpty() => Center(
-                    child: Text(
-                      'No transactions yet',
-                      style: context.textStyles.body1Regular,
-                    ),
-                  ),
-                DashboardFailure(:final message) => _FailureView(message),
-                DashboardSuccess(:final summary, :final isUpdating) => Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Balance', style: context.textStyles.captionMedium),
-                        const SizedBox(height: 8),
-                        Text(
-                          formatMinor(summary.balanceMinor),
-                          style: context.textStyles.h1Bold,
-                        ),
-                        const SizedBox(height: 24),
-                        if (summary.lastTransaction case final transaction?)
-                          _TransactionTile(transaction: transaction),
-                        const Spacer(),
-                        // TEMP: demo only, until the transfer feature exists.
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton(
-                            onPressed: isUpdating
-                                ? null
-                                : () => ref
-                                    .read(dashboardProvider.notifier)
-                                    .simulateBalanceChange(),
-                            child: Text(
-                              isUpdating
-                                  ? 'Updating...'
-                                  : 'Simulate balance change (demo)',
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              },
+            DashboardHeader(displayName: summary.displayName),
+            const SizedBox(height: 24),
+            BalanceSection(wallet: wallet),
+            const SizedBox(height: 16),
+            // TEMP: Add/Send apply a demo credit/debit until the transfer
+            // feature exists, so the home widget has changes to show.
+            QuickActionsRow(
+              onAddMoney:
+                  isUpdating ? null : () => notifier.simulateCredit(currency),
+              onSendMoney: isUpdating || wallet.balanceMinor <= 0
+                  ? null
+                  : () => notifier.simulateDebit(currency),
+              onMore: () => showMoreActionsSheet(context),
             ),
-            const Padding(
-              padding: EdgeInsets.all(16),
-              child: ThemeModeSelector(),
+            const SizedBox(height: 24),
+            KycBanner(
+              onTap: () =>
+                  showComingSoon(ScaffoldMessenger.of(context), 'KYC'),
             ),
+            const SizedBox(height: 24),
+            TransactionsSection(wallet: wallet),
           ],
         ),
       ),
@@ -93,49 +101,6 @@ class _FailureView extends ConsumerWidget {
           FilledButton(
             onPressed: () => ref.read(dashboardProvider.notifier).refresh(),
             child: const Text('Retry'),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TransactionTile extends StatelessWidget {
-  const _TransactionTile({required this.transaction});
-
-  final Transaction transaction;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final textStyles = context.textStyles;
-    final isCredit = transaction.amountMinor >= 0;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colors.bgCard,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.borderDefault),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(transaction.title, style: textStyles.body1Regular),
-                const SizedBox(height: 4),
-                Text('Last transaction', style: textStyles.captionMedium),
-              ],
-            ),
-          ),
-          Text(
-            formatMinor(transaction.amountMinor),
-            style: textStyles.body1Regular.copyWith(
-              color: isCredit ? colors.textSuccess : colors.textPrimary,
-            ),
           ),
         ],
       ),

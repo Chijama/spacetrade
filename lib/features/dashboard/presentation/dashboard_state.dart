@@ -1,17 +1,16 @@
 import 'package:spacetrade/features/dashboard/domain/account_summary.dart';
 
 /// Everything the dashboard screen can be showing.
+///
+/// There is no screen-level "empty" state: the design shows the full
+/// dashboard (balance, actions) even with no transactions, so emptiness is
+/// handled by the transactions section via `Wallet.hasTransactions`.
 sealed class DashboardState {
   const DashboardState();
 }
 
 final class DashboardLoading extends DashboardState {
   const DashboardLoading();
-}
-
-/// The account loaded but has no transactions yet.
-final class DashboardEmpty extends DashboardState {
-  const DashboardEmpty();
 }
 
 final class DashboardFailure extends DashboardState {
