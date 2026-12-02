@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spacetrade/app/router/app_router.dart';
 import 'package:spacetrade/app/theme/app_theme.dart';
 import 'package:spacetrade/app/theme/theme_notifier.dart';
-import 'package:spacetrade/features/dashboard/presentation/dashboard_screen.dart';
 
 class TapPayApp extends ConsumerWidget {
   const TapPayApp({super.key});
@@ -10,14 +10,15 @@ class TapPayApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
+    final router = ref.watch(routerProvider);
 
-    return MaterialApp(
+    return MaterialApp.router(
       title: 'TapPay',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
-      home: const DashboardScreen(),
+      routerConfig: router,
     );
   }
 }

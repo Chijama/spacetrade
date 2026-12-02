@@ -26,6 +26,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
+      fontFamily: AppTextStyles.fontFamily,
       scaffoldBackgroundColor: colors.bgSurface,
       colorScheme: ColorScheme(
         brightness: brightness,

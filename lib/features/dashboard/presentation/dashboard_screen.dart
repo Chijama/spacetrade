@@ -26,7 +26,7 @@ class DashboardScreen extends ConsumerWidget {
                 DashboardEmpty() => Center(
                     child: Text(
                       'No transactions yet',
-                      style: context.textStyles.bodyLarge,
+                      style: context.textStyles.body1Regular,
                     ),
                   ),
                 DashboardFailure(:final message) => _FailureView(message),
@@ -35,11 +35,11 @@ class DashboardScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Balance', style: context.textStyles.caption),
+                        Text('Balance', style: context.textStyles.captionMedium),
                         const SizedBox(height: 8),
                         Text(
                           formatMinor(summary.balanceMinor),
-                          style: context.textStyles.displayLarge,
+                          style: context.textStyles.h1Bold,
                         ),
                         const SizedBox(height: 24),
                         if (summary.lastTransaction case final transaction?)
@@ -88,7 +88,7 @@ class _FailureView extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(message, style: context.textStyles.bodyLarge),
+          Text(message, style: context.textStyles.body1Regular),
           const SizedBox(height: 16),
           FilledButton(
             onPressed: () => ref.read(dashboardProvider.notifier).refresh(),
@@ -125,15 +125,15 @@ class _TransactionTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(transaction.title, style: textStyles.bodyLarge),
+                Text(transaction.title, style: textStyles.body1Regular),
                 const SizedBox(height: 4),
-                Text('Last transaction', style: textStyles.caption),
+                Text('Last transaction', style: textStyles.captionMedium),
               ],
             ),
           ),
           Text(
             formatMinor(transaction.amountMinor),
-            style: textStyles.bodyLarge.copyWith(
+            style: textStyles.body1Regular.copyWith(
               color: isCredit ? colors.textSuccess : colors.textPrimary,
             ),
           ),

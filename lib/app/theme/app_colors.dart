@@ -10,6 +10,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.bgSurface,
     required this.bgCard,
     required this.bgBrand,
+    required this.bgBrandDeep,
+    required this.bgLight,
     required this.bgDisabled,
     required this.bgSuccess,
     required this.bgError,
@@ -18,6 +20,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.textSecondary,
     required this.textDisabled,
     required this.textOnBrand,
+    required this.textOnBrandDeep,
+    required this.textOnLight,
     required this.textError,
     required this.textSuccess,
     required this.iconPrimary,
@@ -29,122 +33,151 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.success,
     required this.error,
     required this.warning,
+    required this.info,
   });
 
-  /// Light: gray50 (#F7F8FA) | Dark: gray950 (#0E1116). Screen background.
+  /// Light: gray50 (#F8FAFC) | Dark: gray900 (#0F172A). Screen background.
   final Color bgSurface;
 
-  /// Light: white (#FFFFFF) | Dark: gray900 (#171B22). Cards, sheets.
+  /// Light: white (#FFFFFF) | Dark: gray800 (#1E293B). Cards, sheets.
   final Color bgCard;
 
-  /// Light: brand500 (#1E6BFF) | Dark: brand500 (#1E6BFF). Primary buttons.
+  /// Light: primary500 (#00DC8A) | Dark: primary500 (#00DC8A). Primary buttons.
   final Color bgBrand;
 
-  /// Light: gray100 (#EEF0F4) | Dark: gray800 (#2A313C). Disabled controls.
+  /// Light: primary950 (#00160E) | Dark: primary950 (#00160E). Deep brand
+  /// surface (onboarding). Same in both themes, as in Figma.
+  final Color bgBrandDeep;
+
+  /// Light: white (#FFFFFF) | Dark: white (#FFFFFF). Light button that sits on
+  /// deep brand surfaces (onboarding "Login").
+  final Color bgLight;
+
+  /// Light: gray100 (#F1F5F9) | Dark: gray700 (#334155). Disabled controls.
   final Color bgDisabled;
 
-  /// Light: green100 (#D1FADF) | Dark: green950 (#0B2E1F). Success banners.
+  /// Light: primary50 (#E6FCF3) | Dark: primary900 (#002C1C). Success banners.
   final Color bgSuccess;
 
-  /// Light: red100 (#FEE4E2) | Dark: red950 (#3A1411). Error banners.
+  /// Light: errorAlpha10 (10% #FF5555) | Dark: errorAlpha20 (20% #FF5555). Error banners.
   final Color bgError;
 
   /// Light: blackAlpha50 (50% black) | Dark: blackAlpha50 (50% black). Scrim behind modals.
   final Color bgOverlay;
 
-  /// Light: gray900 (#171B22) | Dark: gray50 (#F7F8FA). Main text.
+  /// Light: gray900 (#0F172A) | Dark: gray50 (#F8FAFC). Main text.
   final Color textPrimary;
 
-  /// Light: gray600 (#5B6573) | Dark: gray400 (#9AA3B2). Supporting text.
+  /// Light: gray500 (#64748B) | Dark: gray400 (#94A3B8). Supporting text.
   final Color textSecondary;
 
-  /// Light: gray400 (#9AA3B2) | Dark: gray600 (#5B6573). Disabled text.
+  /// Light: gray400 (#94A3B8) | Dark: gray600 (#475569). Disabled text.
   final Color textDisabled;
 
-  /// Light: white (#FFFFFF) | Dark: white (#FFFFFF). Text on brand-colored backgrounds.
+  /// Light: gray900 (#0F172A) | Dark: gray900 (#0F172A). Text on brand green
+  /// (white on #00DC8A is ~1.8:1 and fails contrast; gray900 is ~9.8:1).
   final Color textOnBrand;
 
-  /// Light: red500 (#F04438) | Dark: red500 (#F04438). Error messages.
+  /// Light: white (#FFFFFF) | Dark: white (#FFFFFF). Text on [bgBrandDeep].
+  final Color textOnBrandDeep;
+
+  /// Light: gray900 (#0F172A) | Dark: gray900 (#0F172A). Text on [bgLight].
+  final Color textOnLight;
+
+  /// Light: error (#FF5555) | Dark: error (#FF5555). Error messages.
   final Color textError;
 
-  /// Light: green500 (#12B76A) | Dark: green500 (#12B76A). Success messages.
+  /// Light: primary700 (#008453) | Dark: primary500 (#00DC8A). Success messages.
   final Color textSuccess;
 
-  /// Light: gray900 (#171B22) | Dark: gray50 (#F7F8FA). Main icons.
+  /// Light: gray900 (#0F172A) | Dark: gray50 (#F8FAFC). Main icons.
   final Color iconPrimary;
 
-  /// Light: gray600 (#5B6573) | Dark: gray400 (#9AA3B2). Supporting icons.
+  /// Light: gray500 (#64748B) | Dark: gray400 (#94A3B8). Supporting icons.
   final Color iconSecondary;
 
-  /// Light: white (#FFFFFF) | Dark: white (#FFFFFF). Icons on brand-colored backgrounds.
+  /// Light: gray900 (#0F172A) | Dark: gray900 (#0F172A). Icons on brand green.
   final Color iconOnBrand;
 
-  /// Light: gray200 (#DDE1E8) | Dark: gray800 (#2A313C). Dividers, outlines.
+  /// Light: gray200 (#E2E8F0) | Dark: gray700 (#334155). Dividers, outlines.
   final Color borderDefault;
 
-  /// Light: brand500 (#1E6BFF) | Dark: brand300 (#6E9FFF). Focused input outline.
+  /// Light: primary600 (#00B06E) | Dark: primary500 (#00DC8A). Focused input outline.
   final Color borderFocus;
 
-  /// Light: red500 (#F04438) | Dark: red500 (#F04438). Invalid input outline.
+  /// Light: error (#FF5555) | Dark: error (#FF5555). Invalid input outline.
   final Color borderError;
 
-  /// Light: green500 (#12B76A) | Dark: green500 (#12B76A). Success status.
+  /// Light: success (#00DC8A) | Dark: success (#00DC8A). Success status.
   final Color success;
 
-  /// Light: red500 (#F04438) | Dark: red500 (#F04438). Error status.
+  /// Light: error (#FF5555) | Dark: error (#FF5555). Error status.
   final Color error;
 
-  /// Light: amber500 (#F79009) | Dark: amber500 (#F79009). Warning status.
+  /// Light: warning (#FFAD4E) | Dark: warning (#FFAD4E). Warning status.
   final Color warning;
+
+  /// Light: info (#0085FF) | Dark: info (#0085FF). Informational status.
+  final Color info;
 
   static const AppColors light = AppColors(
     bgSurface: AppPalette.gray50,
     bgCard: AppPalette.white,
-    bgBrand: AppPalette.brand500,
+    bgBrand: AppPalette.primary500,
+    bgBrandDeep: AppPalette.primary950,
+    bgLight: AppPalette.white,
     bgDisabled: AppPalette.gray100,
-    bgSuccess: AppPalette.green100,
-    bgError: AppPalette.red100,
+    bgSuccess: AppPalette.primary50,
+    bgError: AppPalette.errorAlpha10,
     bgOverlay: AppPalette.blackAlpha50,
     textPrimary: AppPalette.gray900,
-    textSecondary: AppPalette.gray600,
+    textSecondary: AppPalette.gray500,
     textDisabled: AppPalette.gray400,
-    textOnBrand: AppPalette.white,
-    textError: AppPalette.red500,
-    textSuccess: AppPalette.green500,
+    textOnBrand: AppPalette.gray900,
+    textOnBrandDeep: AppPalette.white,
+    textOnLight: AppPalette.gray900,
+    textError: AppPalette.error,
+    textSuccess: AppPalette.primary700,
     iconPrimary: AppPalette.gray900,
-    iconSecondary: AppPalette.gray600,
-    iconOnBrand: AppPalette.white,
+    iconSecondary: AppPalette.gray500,
+    iconOnBrand: AppPalette.gray900,
     borderDefault: AppPalette.gray200,
-    borderFocus: AppPalette.brand500,
-    borderError: AppPalette.red500,
-    success: AppPalette.green500,
-    error: AppPalette.red500,
-    warning: AppPalette.amber500,
+    borderFocus: AppPalette.primary600,
+    borderError: AppPalette.error,
+    success: AppPalette.success,
+    error: AppPalette.error,
+    warning: AppPalette.warning,
+    info: AppPalette.info,
   );
 
   static const AppColors dark = AppColors(
-    bgSurface: AppPalette.gray950,
-    bgCard: AppPalette.gray900,
-    bgBrand: AppPalette.brand500,
-    bgDisabled: AppPalette.gray800,
-    bgSuccess: AppPalette.green950,
-    bgError: AppPalette.red950,
+    bgSurface: AppPalette.gray900,
+    bgCard: AppPalette.gray800,
+    bgBrand: AppPalette.primary500,
+    bgBrandDeep: AppPalette.primary950,
+    bgLight: AppPalette.white,
+    bgDisabled: AppPalette.gray700,
+    bgSuccess: AppPalette.primary900,
+    bgError: AppPalette.errorAlpha20,
     bgOverlay: AppPalette.blackAlpha50,
     textPrimary: AppPalette.gray50,
     textSecondary: AppPalette.gray400,
     textDisabled: AppPalette.gray600,
-    textOnBrand: AppPalette.white,
-    textError: AppPalette.red500,
-    textSuccess: AppPalette.green500,
+    textOnBrand: AppPalette.gray900,
+    textOnBrandDeep: AppPalette.white,
+    textOnLight: AppPalette.gray900,
+    textError: AppPalette.error,
+    textSuccess: AppPalette.primary500,
     iconPrimary: AppPalette.gray50,
     iconSecondary: AppPalette.gray400,
-    iconOnBrand: AppPalette.white,
-    borderDefault: AppPalette.gray800,
-    borderFocus: AppPalette.brand300,
-    borderError: AppPalette.red500,
-    success: AppPalette.green500,
-    error: AppPalette.red500,
-    warning: AppPalette.amber500,
+    iconOnBrand: AppPalette.gray900,
+    borderDefault: AppPalette.gray700,
+    borderFocus: AppPalette.primary500,
+    borderError: AppPalette.error,
+    success: AppPalette.success,
+    error: AppPalette.error,
+    warning: AppPalette.warning,
+    info: AppPalette.info,
   );
 
   @override
@@ -152,6 +185,8 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? bgSurface,
     Color? bgCard,
     Color? bgBrand,
+    Color? bgBrandDeep,
+    Color? bgLight,
     Color? bgDisabled,
     Color? bgSuccess,
     Color? bgError,
@@ -160,6 +195,8 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? textSecondary,
     Color? textDisabled,
     Color? textOnBrand,
+    Color? textOnBrandDeep,
+    Color? textOnLight,
     Color? textError,
     Color? textSuccess,
     Color? iconPrimary,
@@ -171,11 +208,14 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? success,
     Color? error,
     Color? warning,
+    Color? info,
   }) {
     return AppColors(
       bgSurface: bgSurface ?? this.bgSurface,
       bgCard: bgCard ?? this.bgCard,
       bgBrand: bgBrand ?? this.bgBrand,
+      bgBrandDeep: bgBrandDeep ?? this.bgBrandDeep,
+      bgLight: bgLight ?? this.bgLight,
       bgDisabled: bgDisabled ?? this.bgDisabled,
       bgSuccess: bgSuccess ?? this.bgSuccess,
       bgError: bgError ?? this.bgError,
@@ -184,6 +224,8 @@ class AppColors extends ThemeExtension<AppColors> {
       textSecondary: textSecondary ?? this.textSecondary,
       textDisabled: textDisabled ?? this.textDisabled,
       textOnBrand: textOnBrand ?? this.textOnBrand,
+      textOnBrandDeep: textOnBrandDeep ?? this.textOnBrandDeep,
+      textOnLight: textOnLight ?? this.textOnLight,
       textError: textError ?? this.textError,
       textSuccess: textSuccess ?? this.textSuccess,
       iconPrimary: iconPrimary ?? this.iconPrimary,
@@ -195,6 +237,7 @@ class AppColors extends ThemeExtension<AppColors> {
       success: success ?? this.success,
       error: error ?? this.error,
       warning: warning ?? this.warning,
+      info: info ?? this.info,
     );
   }
 
@@ -205,6 +248,8 @@ class AppColors extends ThemeExtension<AppColors> {
       bgSurface: Color.lerp(bgSurface, other.bgSurface, t)!,
       bgCard: Color.lerp(bgCard, other.bgCard, t)!,
       bgBrand: Color.lerp(bgBrand, other.bgBrand, t)!,
+      bgBrandDeep: Color.lerp(bgBrandDeep, other.bgBrandDeep, t)!,
+      bgLight: Color.lerp(bgLight, other.bgLight, t)!,
       bgDisabled: Color.lerp(bgDisabled, other.bgDisabled, t)!,
       bgSuccess: Color.lerp(bgSuccess, other.bgSuccess, t)!,
       bgError: Color.lerp(bgError, other.bgError, t)!,
@@ -213,6 +258,8 @@ class AppColors extends ThemeExtension<AppColors> {
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
       textDisabled: Color.lerp(textDisabled, other.textDisabled, t)!,
       textOnBrand: Color.lerp(textOnBrand, other.textOnBrand, t)!,
+      textOnBrandDeep: Color.lerp(textOnBrandDeep, other.textOnBrandDeep, t)!,
+      textOnLight: Color.lerp(textOnLight, other.textOnLight, t)!,
       textError: Color.lerp(textError, other.textError, t)!,
       textSuccess: Color.lerp(textSuccess, other.textSuccess, t)!,
       iconPrimary: Color.lerp(iconPrimary, other.iconPrimary, t)!,
@@ -224,6 +271,7 @@ class AppColors extends ThemeExtension<AppColors> {
       success: Color.lerp(success, other.success, t)!,
       error: Color.lerp(error, other.error, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
+      info: Color.lerp(info, other.info, t)!,
     );
   }
 }
