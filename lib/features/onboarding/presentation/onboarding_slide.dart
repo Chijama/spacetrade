@@ -13,11 +13,11 @@ class OnboardingSlide {
 /// Line breaks match the Figma frames.
 final onboardingSlides = [
   OnboardingSlide(
-    asset: Assets.svg.onboardingWorldwide,
+    asset: Assets.png.onboardingWorldwide.path,
     title: 'Not just\nlocally, it’s\nworldwide',
   ),
   OnboardingSlide(
-    asset: Assets.svg.onboardingCards,
+    asset: Assets.png.onboardingCards.path,
     title: 'Custom\ncards, spend\nwith no limits',
   ),
   OnboardingSlide(

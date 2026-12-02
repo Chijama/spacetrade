@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:spacetrade/app/theme/app_colors.dart';
-import 'package:spacetrade/app/theme/app_text_styles.dart';
 import 'package:spacetrade/core/utils/currency.dart';
+import 'package:spacetrade/gen/assets.gen.dart';
 
-/// Flag artwork per currency. Lives in presentation so the [Currency] domain
-/// type stays free of Flutter and asset paths.
+/// Flag artwork for [currency]. Lives in presentation so the [Currency]
+/// domain type stays free of Flutter and asset paths.
 ///
-/// Empty until the flag SVGs are exported from Figma into assets/svg/flags/.
-/// Then add entries such as `Currency.ngn: Assets.svg.flags.ngn`.
-const Map<Currency, String> _flagAssets = {};
+/// Exhaustive: adding a currency without a flag is a compile error.
+String flagAsset(Currency currency) => switch (currency) {
+      Currency.ngn => Assets.svg.flags.ngn,
+      Currency.usd => Assets.svg.flags.usd,
+      Currency.gbp => Assets.svg.flags.gbp,
+      Currency.eur => Assets.svg.flags.eur,
+      Currency.kes => Assets.svg.flags.kes,
+    };
 
-/// A currency's flag, or a neutral box with its code while the artwork is
-/// missing.
+/// A currency's flag at the given size. The artwork is 44x30 with rounded
+/// corners; the clip keeps corners round when scaled.
 class CurrencyFlag extends StatelessWidget {
   const CurrencyFlag(
     this.currency, {
@@ -27,28 +31,14 @@ class CurrencyFlag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final asset = _flagAssets[currency];
     return ClipRRect(
       borderRadius: BorderRadius.circular(3),
-      child: SizedBox(
+      child: SvgPicture.asset(
+        flagAsset(currency),
         width: width,
         height: height,
-        child: asset != null
-            ? SvgPicture.asset(asset, fit: BoxFit.cover)
-            : ColoredBox(
-                color: context.colors.bgDisabled,
-                child: Center(
-                  child: FittedBox(
-                    child: Padding(
-                      padding: const EdgeInsets.all(2),
-                      child: Text(
-                        currency.code,
-                        style: context.textStyles.captionBold,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+        fit: BoxFit.cover,
+        semanticsLabel: '${currency.displayName} flag',
       ),
     );
   }

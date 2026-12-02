@@ -17,12 +17,25 @@ class $AssetsPngGen {
   /// File path: assets/png/.gitkeep
   String get aGitkeep => 'assets/png/.gitkeep';
 
+  /// File path: assets/png/onboarding_cards.png
+  AssetGenImage get onboardingCards =>
+      const AssetGenImage('assets/png/onboarding_cards.png');
+
   /// File path: assets/png/onboarding_send.png
   AssetGenImage get onboardingSend =>
       const AssetGenImage('assets/png/onboarding_send.png');
 
+  /// File path: assets/png/onboarding_worldwide.png
+  AssetGenImage get onboardingWorldwide =>
+      const AssetGenImage('assets/png/onboarding_worldwide.png');
+
   /// List of all assets
-  List<dynamic> get values => [aGitkeep, onboardingSend];
+  List<dynamic> get values => [
+    aGitkeep,
+    onboardingCards,
+    onboardingSend,
+    onboardingWorldwide,
+  ];
 }
 
 class $AssetsSvgGen {
@@ -31,14 +44,33 @@ class $AssetsSvgGen {
   /// File path: assets/svg/.gitkeep
   String get aGitkeep => 'assets/svg/.gitkeep';
 
-  /// File path: assets/svg/onboarding_cards.svg
-  String get onboardingCards => 'assets/svg/onboarding_cards.svg';
-
-  /// File path: assets/svg/onboarding_worldwide.svg
-  String get onboardingWorldwide => 'assets/svg/onboarding_worldwide.svg';
+  /// Directory path: assets/svg/flags
+  $AssetsSvgFlagsGen get flags => const $AssetsSvgFlagsGen();
 
   /// List of all assets
-  List<String> get values => [aGitkeep, onboardingCards, onboardingWorldwide];
+  List<String> get values => [aGitkeep];
+}
+
+class $AssetsSvgFlagsGen {
+  const $AssetsSvgFlagsGen();
+
+  /// File path: assets/svg/flags/eur.svg
+  String get eur => 'assets/svg/flags/eur.svg';
+
+  /// File path: assets/svg/flags/gbp.svg
+  String get gbp => 'assets/svg/flags/gbp.svg';
+
+  /// File path: assets/svg/flags/kes.svg
+  String get kes => 'assets/svg/flags/kes.svg';
+
+  /// File path: assets/svg/flags/ngn.svg
+  String get ngn => 'assets/svg/flags/ngn.svg';
+
+  /// File path: assets/svg/flags/usd.svg
+  String get usd => 'assets/svg/flags/usd.svg';
+
+  /// List of all assets
+  List<String> get values => [eur, gbp, kes, ngn, usd];
 }
 
 abstract final class Assets {
