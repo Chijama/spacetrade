@@ -54,6 +54,7 @@ logic lives in notifiers and repositories, never in widgets.
 | 2026-12-02 | Added `lib/app/theme/app_theme.dart` (`AppTheme.light` and `AppTheme.dark`, wiring `AppColors` and `AppTextStyles` into `ThemeData`). Added `///` doc comments with size and weight on text styles and light/dark values on every semantic color. |
 | 2026-12-02 | Added `lib/core/storage/storage_providers.dart` (`sharedPreferencesProvider`, overridden in `main`) and `lib/app/theme/theme_notifier.dart` (`themeModeProvider`: System default, Light, Dark, saved as the mode name). Unit tests in `test/app/theme/theme_notifier_test.dart` (4 tests, passing). |
 | 2026-12-02 | Wired the theme into the app: `lib/main.dart` (loads `SharedPreferences`, `ProviderScope` override), `lib/app/app.dart` (`TapPayApp`, `MaterialApp` with light, dark and saved mode), placeholder `lib/features/dashboard/presentation/dashboard_screen.dart`. Replaced the counter test with `test/app/app_test.dart`. `flutter analyze` clean, 5 tests passing. Not yet run on the emulator. |
+| 2026-12-02 | Added temporary theme selector `lib/app/theme/theme_mode_selector.dart` (System / Light / Dark `SegmentedButton`) on the dashboard placeholder, with a widget test. `flutter analyze` clean, 6 tests passing. Not yet checked on the emulator. |
 | 2026-12-02 | Renamed `lib/features/pin/` to `lib/features/auth/` to match the brief's folder layout. |
 
 ## Known state and open items
@@ -61,7 +62,7 @@ logic lives in notifiers and repositories, never in widgets.
 - The router files in `lib/app/router/` are still fully commented out and are not used yet;
   they will be rebuilt for TapPay.
 - The app uses plain `MaterialApp` with a placeholder home screen; the router is not wired yet.
-- There is no UI to change the theme mode yet.
+- The theme selector is temporary scaffolding on the dashboard placeholder; its final place depends on the Figma.
 
 ## Run
 
